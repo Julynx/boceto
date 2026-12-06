@@ -101,7 +101,7 @@ def test_renders_json_spec_from_file(output_path):
     assert_images_match(card_path, expected_path)
 
 
-def test_creates_missing_output_directory(output_path):
+def test_creates_output_directory(output_path):
     """Test that a non-existent output directory is created."""
     card_path = output_path / "nested" / "card.png"
 
@@ -113,7 +113,7 @@ def test_creates_missing_output_directory(output_path):
     assert card_path.exists()
 
 
-def test_infers_format_from_output_extension(output_path):
+def test_infers_output_format(output_path):
     """Test that the output format is inferred from the file extension."""
     spec_path = TEST_DATA_PATH / "shapes.json"
     card_path = output_path / "card.webp"
@@ -125,7 +125,7 @@ def test_infers_format_from_output_extension(output_path):
         assert card.format == "WEBP"
 
 
-def test_stdout_uses_requested_format():
+def test_stdout_format_option():
     """Test that stdout honors the requested image format."""
     result = CliRunner().invoke(
         cli,
@@ -138,7 +138,7 @@ def test_stdout_uses_requested_format():
         assert card.format == "BMP"
 
 
-def test_rejects_unknown_output_extension(output_path):
+def test_rejects_bad_extension(output_path):
     """Test that an unsupported output extension fails with a clear error."""
     card_path = output_path / "card.unsupported"
 
@@ -174,7 +174,7 @@ def test_rejects_non_mapping_spec(output_path):
     assert "must be a mapping" in result.output
 
 
-def test_rejects_unknown_element_type(output_path):
+def test_rejects_unknown_type(output_path):
     """Test that a spec with an unknown element type fails validation."""
     card_path = output_path / "card.png"
 
@@ -197,7 +197,7 @@ def test_rejects_missing_image(output_path):
     assert "Image not found" in result.output
 
 
-def test_rejects_nonexistent_spec_file():
+def test_rejects_missing_spec_file():
     """Test that a non-existent spec file fails with a usage error."""
     result = CliRunner().invoke(cli, ["nonexistent_spec.yaml"])
 
