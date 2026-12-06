@@ -10,10 +10,10 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
-from decksmith_lite.logger import logger
-from decksmith_lite.renderers import ImageRenderer, ShapeRenderer, TextRenderer
-from decksmith_lite.utils import apply_anchor, int_tuple
-from decksmith_lite.validate import transform_card, validate_card
+from boceto.logger import logger
+from boceto.renderers import ImageRenderer, ShapeRenderer, TextRenderer
+from boceto.utils import apply_anchor, int_tuple
+from boceto.validate import transform_card, validate_card
 
 
 class CardBuilder:

@@ -8,7 +8,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from decksmith_lite.utils import apply_anchor, get_wrapped_text
+from boceto.utils import apply_anchor, get_wrapped_text
 
 
 class TextRenderer:

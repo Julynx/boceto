@@ -8,8 +8,8 @@ from typing import Any
 
 from PIL import Image
 
-from decksmith_lite.image_ops import ImageOps
-from decksmith_lite.utils import apply_anchor
+from boceto.image_ops import ImageOps
+from boceto.utils import apply_anchor
 
 
 class ImageRenderer:

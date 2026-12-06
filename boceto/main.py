@@ -13,10 +13,10 @@ from pathlib import Path
 import click
 from PIL import Image
 
-from decksmith_lite import __version__
-from decksmith_lite.card_builder import CardBuilder
-from decksmith_lite.logger import logger
-from decksmith_lite.spec_loader import STDIN_IDENTIFIER, load_spec
+from boceto import __version__
+from boceto.card_builder import CardBuilder
+from boceto.logger import logger
+from boceto.spec_loader import STDIN_IDENTIFIER, load_spec
 
 DEFAULT_STDOUT_FORMAT = "png"
 

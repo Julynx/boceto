@@ -7,7 +7,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
-from decksmith_lite.utils import apply_anchor
+from boceto.utils import apply_anchor
 
 
 class ShapeRenderer:

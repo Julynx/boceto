@@ -1,4 +1,4 @@
-# decksmith-lite — technical description
+# boceto — technical description
 
 Exhaustive description of the project for contributors. For user-facing usage,
 see the [README](../README.md).
@@ -7,7 +7,7 @@ see the [README](../README.md).
 
 ### 1.1 Purpose
 
-decksmith-lite renders a single card image from a declarative specification.
+boceto renders a single card image from a declarative specification.
 The specification is YAML or JSON; the output is an image file or PNG bytes
 on stdout. It is the single-card core of
 [DeckSmith](https://github.com/Julynx/decksmith), extracted and simplified.
@@ -39,7 +39,7 @@ one image. Everything around it is deliberately out of scope:
 | Task                     | Command                                  |
 | ------------------------ | ---------------------------------------- |
 | Install (editable)       | `uv sync`                                |
-| Render a card            | `decksmith-lite card.yaml -o card.png`   |
+| Render a card            | `boceto card.yaml -o card.png`   |
 | Run tests                | `uv run pytest`                          |
 | Lint                     | `uv run ruff check .`                    |
 | Format                   | `uv run ruff format .`                   |
@@ -65,7 +65,7 @@ image file or stdout bytes
 ### 3.2 Module map
 
 ```
-decksmith_lite/
+boceto/
 ├── main.py            CLI entry point: argument handling, save, exit codes
 ├── spec_loader.py     Spec parsing (YAML and JSON) and base path resolution
 ├── card_builder.py    Rendering orchestrator
@@ -88,7 +88,7 @@ imports `main` except tests.
 ### 4.1 `main.py`
 
 The only public object is `cli`, a click command registered as the
-`decksmith-lite` console script.
+`boceto` console script.
 
 | Function           | Responsibility                                                     |
 | ------------------ | ------------------------------------------------------------------ |
@@ -202,8 +202,8 @@ Module-level `logger`, configured once at import:
 
 - Console handler on **stderr** (stdout carries image bytes), message-only
   format.
-- File handler at `PlatformDirs("decksmith-lite").user_log_path /
-  decksmith-lite.log`, full timestamped format including tracebacks.
+- File handler at `PlatformDirs("boceto").user_log_path /
+  boceto.log`, full timestamped format including tracebacks.
 - If the log file cannot be opened, a warning is printed and logging
   continues to stderr only.
 
@@ -303,11 +303,11 @@ kerning change in the rendering stack).
 
 ## 9. Packaging
 
-- `pyproject.toml` declares the package, the `decksmith-lite` console script
+- `pyproject.toml` declares the package, the `boceto` console script
   and the dev dependency group (pytest, ruff). Build backend is hatchling.
 - `uv.lock` pins the exact dependency versions for reproducible development
   and testing. Publishing is `uv build` + `uv publish` (or `pip install .`).
-- Versioning follows semver; `__version__` in `decksmith_lite/__init__.py`
+- Versioning follows semver; `__version__` in `boceto/__init__.py`
   is the single source, surfaced through `--version`.
 - License: GPL-2.0-only, matching DeckSmith.
 

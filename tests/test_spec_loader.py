@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from decksmith_lite.spec_loader import load_spec
+from boceto.spec_loader import load_spec
 
 TEST_DATA_PATH = Path(__file__).parent / "data"
 

@@ -11,7 +11,7 @@ import pytest
 from click.testing import CliRunner
 from PIL import Image
 
-from decksmith_lite.main import cli
+from boceto.main import cli
 from tests.utils import compare_images
 
 TEST_DATA_PATH = Path(__file__).parent / "data"

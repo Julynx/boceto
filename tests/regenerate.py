@@ -14,7 +14,7 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from decksmith_lite.main import cli
+from boceto.main import cli
 
 DATA_PATH = Path(__file__).parent / "data"
 EXPECTED_PATH = Path(__file__).parent / "expected"

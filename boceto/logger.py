@@ -10,7 +10,7 @@ import sys
 
 from platformdirs import PlatformDirs
 
-LOG_FILE_NAME = "decksmith-lite.log"
+LOG_FILE_NAME = "boceto.log"
 
 console_format = logging.Formatter("%(message)s")
 file_format = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -26,7 +26,7 @@ def setup_logging(level: int = logging.INFO) -> logging.Logger:
     Returns:
         logging.Logger: The configured logger.
     """
-    log = logging.getLogger("decksmith-lite")
+    log = logging.getLogger("boceto")
     log.setLevel(level)
     if log.hasHandlers():
         return log
@@ -37,7 +37,7 @@ def setup_logging(level: int = logging.INFO) -> logging.Logger:
     log.addHandler(console_handler)
 
     try:
-        log_file_path = PlatformDirs("decksmith-lite").user_log_path / LOG_FILE_NAME
+        log_file_path = PlatformDirs("boceto").user_log_path / LOG_FILE_NAME
         log_file_path.parent.mkdir(parents=True, exist_ok=True)
         file_handler = logging.FileHandler(log_file_path, encoding="utf-8")
         file_handler.setLevel(level)

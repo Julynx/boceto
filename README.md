@@ -1,4 +1,4 @@
-# decksmith-lite
+# boceto
 
 A command-line tool to render a single card image from a YAML or JSON specification.
 
@@ -8,7 +8,7 @@ no web UI, no CSV data files, no deck building. One specification, one image.
 ## Installation
 
 ```bash
-pip install decksmith-lite
+pip install boceto
 ```
 
 Or with [uv](https://docs.astral.sh/uv/), from a clone of this repository:
@@ -20,21 +20,21 @@ uv sync
 ## Usage
 
 ```bash
-decksmith-lite card.yaml --output card.png
+boceto card.yaml --output card.png
 ```
 
 The specification can be YAML or JSON, passed as a file or piped to stdin:
 
 ```bash
-decksmith-lite card.json --output card.png
-cat card.yaml | decksmith-lite --output card.png
+boceto card.json --output card.png
+cat card.yaml | boceto --output card.png
 ```
 
 If `--output` is omitted, the image is written to stdout as PNG bytes,
 so you can pipe it to other tools:
 
 ```bash
-decksmith-lite card.yaml | some-other-tool
+boceto card.yaml | some-other-tool
 ```
 
 ## Specification
