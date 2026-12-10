@@ -7,58 +7,10 @@ no web UI, no CSV data files, no deck building. One specification, one image.
 
 ## Showcase
 
-This card was rendered with `uv run boceto docs/showcase.yaml -o docs/showcase.png`.
+One image, two halves: the card specification on the left, and the card it
+renders on the right, produced with `uv run boceto docs/showcase.yaml`.
 
-<table>
-<tr>
-<td valign="top">
-
-```yaml
-width: 400
-height: 667
-background_color: [16, 22, 34]
-elements:
-  - type: image
-    path: ../tests/data/resources/example.webp
-    filters: {resize: [400, 400]}
-    position: [0, 0]
-    id: photo
-  - type: rectangle
-    size: [352, 180]
-    corner_radius: 12
-    color: [28, 38, 58]
-    position: [24, 24]
-    relative_to: [photo, bottom-left]
-    id: panel
-  - type: text
-    text: boceto
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 28
-    font_variant: Bold
-    color: [255, 255, 255]
-    position: [20, 24]
-    relative_to: [panel, top-left]
-  - type: text
-    text: One spec, one rendered card.
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 20
-    color: [176, 190, 214]
-    position: [20, 68]
-    relative_to: [panel, top-left]
-  - type: text
-    text: Mansion
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 34
-    font_variant: Bold
-    color: [255, 255, 255]
-    position: [24, -64]
-    relative_to: [photo, bottom-left]
-```
-
-</td>
-<td valign="top"><img src="docs/showcase.png" height="960" alt="Card rendered from docs/showcase.yaml"></td>
-</tr>
-</table>
+![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
 
 ## Installation
 
