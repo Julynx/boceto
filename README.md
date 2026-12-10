@@ -38,26 +38,50 @@ boceto card.yaml | some-other-tool
 
 ## Specification
 
-The specification defines the card canvas and the elements drawn on it, in order:
+The specification defines the card canvas and the elements drawn on it, in order.
+This is the same specification used in the showcase above
+([docs/showcase.yaml](docs/showcase.yaml)):
 
 ```yaml
-width: 250
-height: 350
-background_color: [255, 255, 255]
+width: 552
+height: 921
+background_color: [16, 22, 34]
 elements:
-  - id: title
-    type: text
-    text: "Mansion"
-    font_path: arial.ttf
-    font_size: 18
-    position: [125, 15]
-    anchor: top-center
   - type: image
-    path: mansion.webp
-    filters:
-      resize: [200, 200]
-    position: [0, 15]
-    relative_to: [title, bottom-center]
+    path: ../tests/data/resources/example.webp
+    filters: {resize: [552, 552]}
+    position: [0, 0]
+    id: photo
+  - type: rectangle
+    size: [486, 248]
+    corner_radius: 17
+    color: [28, 38, 58]
+    position: [33, 33]
+    relative_to: [photo, bottom-left]
+    id: panel
+  - type: text
+    text: boceto
+    font_path: ../tests/data/resources/noto_sans_jp.ttf
+    font_size: 39
+    font_variant: Bold
+    color: [255, 255, 255]
+    position: [28, 33]
+    relative_to: [panel, top-left]
+  - type: text
+    text: One spec, one rendered card.
+    font_path: ../tests/data/resources/noto_sans_jp.ttf
+    font_size: 28
+    color: [176, 190, 214]
+    position: [28, 94]
+    relative_to: [panel, top-left]
+  - type: text
+    text: Mansion
+    font_path: ../tests/data/resources/noto_sans_jp.ttf
+    font_size: 47
+    font_variant: Bold
+    color: [255, 255, 255]
+    position: [33, -88]
+    relative_to: [photo, bottom-left]
 ```
 
 Elements are drawn in list order. Any element with an `id` can be used as a
