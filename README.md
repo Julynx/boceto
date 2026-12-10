@@ -56,7 +56,7 @@ elements:
 ```
 
 </td>
-<td valign="top"><img src="docs/showcase.png" width="460" alt="Card rendered from docs/showcase.yaml"></td>
+<td valign="top"><img src="docs/showcase.png" height="960" alt="Card rendered from docs/showcase.yaml"></td>
 </tr>
 </table>
 
