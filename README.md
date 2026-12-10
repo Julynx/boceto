@@ -1,16 +1,11 @@
 # boceto
 
+![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
+
 A command-line tool to render a single card image from a YAML or JSON specification.
 
 It is the minimal, single-card core of [DeckSmith](https://github.com/Julynx/decksmith):
 no web UI, no CSV data files, no deck building. One specification, one image.
-
-## Showcase
-
-One image, two halves: the card specification on the left, and the card it
-renders on the right, produced with `uv run boceto docs/showcase.yaml`.
-
-![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
 
 ## Installation
 
