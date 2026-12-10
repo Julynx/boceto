@@ -5,6 +5,83 @@ A command-line tool to render a single card image from a YAML or JSON specificat
 It is the minimal, single-card core of [DeckSmith](https://github.com/Julynx/decksmith):
 no web UI, no CSV data files, no deck building. One specification, one image.
 
+## Showcase
+
+This card was rendered with `uv run boceto docs/showcase.json -o docs/showcase.png`.
+
+<table>
+<tr>
+<td valign="top">
+
+```json
+{
+    "width": 400,
+    "height": 528,
+    "background_color": [16, 22, 34],
+    "elements": [
+        {
+            "id": "photo",
+            "type": "image",
+            "path": "../tests/data/resources/example.webp",
+            "filters": {
+                "crop_box": [0, 0, 1920, 1080],
+                "resize": [400, 350]
+            },
+            "position": [0, 0]
+        },
+        {
+            "type": "rectangle",
+            "size": [352, 130],
+            "corner_radius": 12,
+            "color": [28, 38, 58],
+            "id": "info-panel",
+            "position": [24, 20],
+            "relative_to": ["photo", "bottom-left"]
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "text": "boceto",
+            "font_path": "../tests/data/resources/noto_sans_jp.ttf",
+            "font_size": 26,
+            "font_variant": "Bold",
+            "color": [255, 255, 255],
+            "position": [20, 14],
+            "relative_to": ["info-panel", "top-left"]
+        },
+        {
+            "id": "tagline",
+            "type": "text",
+            "text": "A single specification,\none rendered card.",
+            "font_path": "../tests/data/resources/noto_sans_jp.ttf",
+            "font_size": 20,
+            "color": [176, 190, 214],
+            "line_spacing": 6,
+            "position": [20, 52],
+            "relative_to": ["info-panel", "top-left"]
+        },
+        {
+            "id": "label",
+            "type": "text",
+            "text": "Mansion",
+            "font_path": "../tests/data/resources/noto_sans_jp.ttf",
+            "font_size": 34,
+            "font_variant": "Bold",
+            "color": [255, 255, 255],
+            "stroke_width": 2,
+            "stroke_color": [16, 22, 34],
+            "position": [24, -56],
+            "relative_to": ["photo", "bottom-left"]
+        }
+    ]
+}
+```
+
+</td>
+<td valign="top"><img src="docs/showcase.png" width="280" alt="Card rendered from docs/showcase.json"></td>
+</tr>
+</table>
+
 ## Installation
 
 ```bash
