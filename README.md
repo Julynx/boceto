@@ -4,9 +4,6 @@
 
 A command-line tool to render a single card image from a YAML or JSON specification.
 
-It is the minimal, single-card core of [DeckSmith](https://github.com/Julynx/decksmith):
-no web UI, no CSV data files, no deck building. One specification, one image.
-
 ## Installation
 
 ```bash
@@ -134,6 +131,16 @@ Shapes support `color`, `outline_color` and `outline_width` (default width `1`).
 | `ellipse`   | `size`         | -                                                        |
 | `polygon`   | `points`       | List of `[x, y]` vertices.                               |
 | `regular-polygon` | `radius`, `sides` | Optional `rotation` in degrees.              |
+
+## DeckSmith
+
+boceto is the minimal, single-card core of [DeckSmith](https://github.com/Julynx/decksmith):
+no web UI, no CSV data files, no deck building. One specification, one image.
+
+If you want to build entire decks instead of single images, use
+[DeckSmith](https://github.com/Julynx/decksmith): it renders a stable card
+template against a data file, so every card in a deck is generated from one
+shared design.
 
 ## Development
 
