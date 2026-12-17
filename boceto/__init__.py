@@ -8,7 +8,7 @@ from PIL import Image
 from boceto.card_builder import CardBuilder
 from boceto.spec_loader import load_spec
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = ["CardBuilder", "load_spec", "render_card"]
 
