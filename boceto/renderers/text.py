@@ -8,7 +8,12 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from boceto.effects import apply_effects, has_element_effects
 from boceto.utils import apply_anchor, get_wrapped_text
+
+DEFAULT_LINE_SPACING = 4
+DEFAULT_FONT_SIZE = 10
+OVERFLOW_MODES = ("wrap", "fit", "crop", "overflow")
 
 
 class TextRenderer:
@@ -43,42 +48,17 @@ class TextRenderer:
         original_pos = calculate_pos_func(element)
         element["position"] = original_pos
 
-        layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
-        draw = ImageDraw.Draw(layer, "RGBA")
+        layer, text_bbox = self._draw_text_layer(card, element)
 
-        if "anchor" in element:
-            bbox = draw.textbbox(
-                xy=(0, 0),
-                text=element.get("text"),
-                font=element["font"],
-                spacing=element.get("line_spacing", 4),
-                align=element.get("align", "left"),
-            )
-            anchor_point = apply_anchor(bbox, element.pop("anchor"))
-            element["position"] = tuple(map(operator.sub, original_pos, anchor_point))
-
-        draw.text(
-            xy=element.get("position"),
-            text=element.get("text"),
-            fill=element.get("color", None),
-            font=element["font"],
-            spacing=element.get("line_spacing", 4),
-            align=element.get("align", "left"),
-            stroke_width=element.get("stroke_width", 0),
-            stroke_fill=element.get("stroke_color", None),
-        )
-
-        card = Image.alpha_composite(card, layer)
+        if has_element_effects(element):
+            layer, paste_pos, final_bbox = apply_effects(layer, element, text_bbox)
+            card.paste(layer, paste_pos, mask=layer)
+        else:
+            card = Image.alpha_composite(card, layer)
+            final_bbox = text_bbox
 
         if "id" in element:
-            bbox = draw.textbbox(
-                xy=element.get("position"),
-                text=element.get("text"),
-                font=element["font"],
-                spacing=element.get("line_spacing", 4),
-                align=element.get("align", "left"),
-            )
-            store_pos_func(element["id"], bbox)
+            store_pos_func(element["id"], final_bbox)
 
         return card
 
@@ -87,42 +67,120 @@ class TextRenderer:
         if element["text"] is None:
             element["text"] = " "
 
-        font_size = element.pop("font_size", 10)
-        if font_path := element.pop("font_path", None):
-            element["font"] = self._resolve_font_path(font_path, font_size)
-        else:
-            element["font"] = ImageFont.load_default(font_size)
+        font_size = element.pop("font_size", DEFAULT_FONT_SIZE)
+        element["font"] = self._resolve_font(element.pop("font_path", None), font_size)
 
         if font_variant := element.pop("font_variant", None):
             self._resolve_font_variant(element["font"], font_variant)
 
-        if line_length := element.pop("width", False):
-            element["text"] = get_wrapped_text(
-                element["text"], element["font"], line_length
-            )
+        element["overflow"] = element.get("overflow", "wrap")
+        element["limit"] = self._resolve_limit(element)
+        element["text"] = self._apply_overflow(element)
 
-        if position := element.pop("position", [0, 0]):
-            element["position"] = tuple(position)
-        if color := element.pop("color", [0, 0, 0]):
+        if color := element.pop("color", (0, 0, 0)):
             element["color"] = tuple(color)
         if stroke_color := element.pop("stroke_color", None):
             element["stroke_color"] = tuple(stroke_color)
 
         return element
 
-    def _resolve_font_path(
-        self, font_path: str, font_size: int
+    def _resolve_limit(self, element: dict[str, Any]) -> int | None:
+        """Resolves the effective width limit from the width key."""
+        limit = element.pop("width", None)
+        if limit is None:
+            if element["overflow"] in ("fit", "crop"):
+                raise ValueError(
+                    f"overflow: {element['overflow']} requires width"
+                )
+            return None
+        return int(limit)
+
+    def _apply_overflow(self, element: dict[str, Any]) -> str:
+        """Applies the overflow mode to the text and returns the resulting text."""
+        text = element["text"]
+        limit = element["limit"]
+        font = element["font"]
+
+        if element["overflow"] == "wrap":
+            if limit is None:
+                return text
+            return get_wrapped_text(text, font, limit)
+
+        if element["overflow"] == "fit":
+            return self._fit_text(text, font, limit, element)
+
+        return text
+
+    def _fit_text(
+        self,
+        text: str,
+        font: ImageFont.FreeTypeFont,
+        limit: int,
+        element: dict[str, Any],
+    ) -> str:
+        """Scales the font size down until the widest line fits the limit."""
+        width = self._text_width(text, font)
+        if width <= limit:
+            return text
+        scale = limit / width
+        new_size = max(1, int(font.size * scale))
+        font = self._rebuild_font(font, new_size, element.get("font_variant"))
+        for _ in range(2):
+            width = self._text_width(text, font)
+            if width <= limit:
+                break
+            new_size = max(1, int(new_size * limit / width))
+            font = self._rebuild_font(font, new_size, element.get("font_variant"))
+        element["font"] = font
+        return text
+
+    def _text_width(self, text: str, font: ImageFont.FreeTypeFont) -> float:
+        """Returns the width of the widest line of text."""
+        return max((font.getlength(line) for line in text.split("\n")), default=0)
+
+    def _rebuild_font(
+        self,
+        font: ImageFont.FreeTypeFont,
+        size: int,
+        font_variant: str | None,
     ) -> ImageFont.FreeTypeFont:
-        """Resolves font path and returns an ImageFont object."""
+        """Rebuilds a font at a new size, keeping its variation."""
+        font_path = getattr(font, "path", None)
+        if isinstance(font_path, (str, Path)) and Path(font_path).exists():
+            new_font = ImageFont.truetype(str(font_path), size, encoding="unic")
+        else:
+            new_font = ImageFont.load_default(size)
+        try:
+            names = font.get_variation_names()
+        except (AttributeError, OSError):
+            names = []
+        if font_variant and names:
+            new_font.set_variation_by_name(font_variant)
+        return new_font
+
+    def _resolve_font(
+        self, font_path: list[str] | None, font_size: int
+    ) -> ImageFont.ImageFont:
+        """Resolves the first loadable font of a fallback chain."""
+        if not font_path:
+            return ImageFont.load_default(font_size)
+        errors = []
+        for candidate in font_path:
+            try:
+                return self._load_font_file(candidate, font_size)
+            except OSError as exc:
+                errors.append(f"{candidate}: {exc}")
+        raise OSError(
+            "Could not load any font: " + "; ".join(errors)
+        )
+
+    def _load_font_file(self, font_path: str, font_size: int) -> ImageFont.FreeTypeFont:
+        """Loads a single font file, resolving relative paths."""
         if self.base_path and not Path(font_path).is_absolute():
             potential_path = self.base_path / font_path
             if potential_path.exists():
                 font_path = str(potential_path)
-
-        try:
-            return ImageFont.truetype(font_path, font_size, encoding="unic")
-        except OSError as exc:
-            raise OSError(f"Could not load font: {font_path}") from exc
+        return ImageFont.truetype(font_path, font_size, encoding="unic")
 
     def _resolve_font_variant(self, font: ImageFont.FreeTypeFont, font_variant: str):
         """Resolves and sets the font variant."""
@@ -149,3 +207,157 @@ class TextRenderer:
                 raise ValueError(
                     f"Font variant '{font_variant}' not supported for this font."
                 ) from exc
+
+    def _draw_text_layer(
+        self, card: Image.Image, element: dict[str, Any]
+    ) -> tuple[Image.Image, tuple[int, int, int, int]]:
+        """Draws the text onto a transparent layer and returns layer and bbox."""
+        layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(layer, "RGBA")
+
+        draw_kwargs = self._get_draw_kwargs(element)
+        text = element["text"]
+        font = element["font"]
+        position = element["position"]
+
+        if "anchor" in element:
+            text_bbox = self._measure_text(draw, element, xy=(0, 0))
+            anchor_point = apply_anchor(text_bbox, element.pop("anchor"))
+            position = tuple(map(operator.sub, position, anchor_point))
+            element["position"] = position
+
+        if element.get("letter_spacing"):
+            self._draw_letter_spaced(draw, element)
+        else:
+            draw.text(
+                xy=position,
+                text=text,
+                fill=element.get("color"),
+                font=font,
+                **draw_kwargs,
+            )
+
+        if element["overflow"] == "crop" and element["limit"] is not None:
+            self._crop_layer(layer, position[0] + element["limit"])
+
+        text_bbox = self._measure_text(draw, element)
+        if element["overflow"] == "crop":
+            text_bbox = (
+                text_bbox[0],
+                text_bbox[1],
+                min(text_bbox[2], int(position[0]) + element["limit"]),
+                text_bbox[3],
+            )
+        return layer, text_bbox
+
+    def _get_draw_kwargs(self, element: dict[str, Any]) -> dict[str, Any]:
+        """Collects the keyword arguments for ImageDraw.text."""
+        return {
+            "spacing": element.get("line_spacing", DEFAULT_LINE_SPACING),
+            "align": element.get("align", "left"),
+            "stroke_width": element.get("stroke_width", 0),
+            "stroke_fill": element.get("stroke_color"),
+        }
+
+    def _get_measure_kwargs(self, element: dict[str, Any]) -> dict[str, Any]:
+        """Collects the keyword arguments for anchor and storage measurements."""
+        return {
+            "spacing": element.get("line_spacing", DEFAULT_LINE_SPACING),
+            "align": element.get("align", "left"),
+        }
+
+    def _measure_text(
+        self,
+        draw: ImageDraw.ImageDraw,
+        element: dict[str, Any],
+        xy: tuple[int, int] | None = None,
+    ) -> tuple[int, int, int, int]:
+        """Measures the text bounding box at a position (final by default)."""
+        if element.get("letter_spacing"):
+            return self._measure_letter_spaced(element)
+        bbox = draw.textbbox(
+            xy=element["position"] if xy is None else xy,
+            text=element["text"],
+            font=element["font"],
+            **self._get_measure_kwargs(element),
+        )
+        return bbox
+
+    def _measure_letter_spaced(
+        self, element: dict[str, Any]
+    ) -> tuple[int, int, int, int]:
+        """Measures the bounding box of letter-spaced text."""
+        width, height = self._letter_spaced_size(element)
+        x, y = element["position"]
+        return (int(x), int(y), int(x + width), int(y + height))
+
+    def _letter_spaced_size(self, element: dict[str, Any]) -> tuple[float, float]:
+        """Returns the width and height of the letter-spaced text block."""
+        font = element["font"]
+        spacing = int(element.get("letter_spacing", 0))
+        line_spacing = element.get("line_spacing", DEFAULT_LINE_SPACING)
+        lines = element["text"].split("\n")
+        line_widths = [
+            self._letter_spaced_line_width(line, font, spacing) for line in lines
+        ]
+        ascent, descent = font.getmetrics()
+        line_height = ascent + descent
+        width = max(line_widths, default=0)
+        height = len(lines) * line_height + (len(lines) - 1) * line_spacing
+        return width, height
+
+    def _letter_spaced_line_width(
+        self, line: str, font: ImageFont.ImageFont, spacing: int
+    ) -> float:
+        """Returns the rendered width of one letter-spaced line."""
+        if not line:
+            return 0
+        return sum(font.getlength(char) for char in line) + spacing * (len(line) - 1)
+
+    def _draw_letter_spaced(self, draw: ImageDraw.ImageDraw, element: dict[str, Any]):
+        """Draws text with extra spacing between characters."""
+        font = element["font"]
+        spacing = int(element.get("letter_spacing", 0))
+        line_spacing = element.get("line_spacing", DEFAULT_LINE_SPACING)
+        align = element.get("align", "left")
+        x, y = element["position"]
+        block_width, _ = self._letter_spaced_size(element)
+        ascent, descent = font.getmetrics()
+        line_height = ascent + descent
+
+        for line in element["text"].split("\n"):
+            line_width = self._letter_spaced_line_width(line, font, spacing)
+            offset = self._align_offset(
+                align, align_target_width=block_width - line_width
+            )
+            cursor = x + offset
+            for char in line:
+                draw.text(
+                    xy=(cursor, y),
+                    text=char,
+                    fill=element.get("color"),
+                    font=font,
+                    stroke_width=element.get("stroke_width", 0),
+                    stroke_fill=element.get("stroke_color"),
+                )
+                cursor += font.getlength(char) + spacing
+            y += line_height + line_spacing
+
+    def _align_offset(self, align: str, align_target_width: float) -> float:
+        """Returns the horizontal offset for an alignment mode."""
+        if align == "center":
+            return align_target_width / 2
+        if align == "right":
+            return align_target_width
+        return 0
+
+    def _crop_layer(self, layer: Image.Image, cut_x: float):
+        """Hides all layer content to the right of a cut position."""
+        cut_x = int(cut_x)
+        if cut_x >= layer.width:
+            return
+        mask = Image.new("L", layer.size, 0)
+        mask_draw = ImageDraw.Draw(mask)
+        mask_draw.rectangle((cut_x, 0, layer.width, layer.height), fill=255)
+        transparent = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        layer.paste(transparent, (0, 0), mask)

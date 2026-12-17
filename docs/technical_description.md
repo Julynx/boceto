@@ -69,19 +69,23 @@ boceto/
 ├── main.py            CLI entry point: argument handling, save, exit codes
 ├── spec_loader.py     Spec parsing (YAML and JSON) and base path resolution
 ├── card_builder.py    Rendering orchestrator
-├── validate.py        Spec validation and automatic type casts
+├── validate.py        Spec validation, percentage resolution, scaling, type casts
+├── colors.py          Color parsing: component lists, hex strings, named colors
+├── effects.py         Element-level blur, shadow, rotation and opacity
+├── gradients.py       Linear and radial gradient fills for shapes
+├── schema.py          JSON Schema generation from the jval specs
 ├── renderers/
-│   ├── text.py        Text drawing: fonts, wrapping, alignment, stroke
+│   ├── text.py        Text drawing: fonts, wrapping, overflow, spacing, background
 │   ├── image.py       Image drawing: loading, filters, anchoring
-│   └── shapes.py      Geometric shapes: rectangle, circle, ellipse, polygons
+│   └── shapes.py      Geometric shapes: rectangle, circle, ellipse, line, polygons
 ├── image_ops.py       Image filters applied by the image renderer
 ├── utils.py           Anchors, text wrapping, integer conversion
 └── logger.py          Logging setup: stderr console + user log file
 ```
 
 Dependency direction is strictly downward: `main` → `card_builder` →
-`renderers` → `utils`/`image_ops`. No module imports upward, and nothing
-imports `main` except tests.
+`renderers` → `effects`/`utils`/`image_ops`. No module imports upward, and
+nothing imports `main` except tests.
 
 ## 4. Module reference
 
@@ -95,6 +99,8 @@ The only public object is `cli`, a click command registered as the
 | `resolve_spec_path`| Maps the `SPEC` argument to a `Path`; `-` or absence means stdin.   |
 | `resolve_format`   | Picks the Pillow format: `--format` for stdout, file extension for files. |
 | `save_image`       | Encodes the image and writes it to stdout bytes or a file.         |
+| `draw_debug_overlay`| Draws element ids and bounding box outlines (`--debug`).          |
+| `print_info`       | Prints element bounding boxes as JSON (`--info`).                  |
 | `render_command`   | Orchestrates load → render → save; catches all render errors.      |
 
 Design notes:
@@ -106,6 +112,10 @@ Design notes:
 - The output file's parent directory is created if missing.
 - Format inference uses `Image.registered_extensions()`, so every format
   Pillow can write is supported for files.
+- `--scale` multiplies all geometry through `CardBuilder(scale=...)`; `--info`
+  renders without saving and prints `element_positions` as JSON; `--debug`
+  draws a red overlay of ids and bounding boxes; `--schema` prints the JSON
+  Schema and exits without rendering.
 
 Exit codes: `0` success, `1` rendering or I/O error, `2` usage error.
 
@@ -129,10 +139,12 @@ the working directory.
 
 ### 4.3 `card_builder.py`
 
-`CardBuilder(spec, base_path)` owns the canvas. Its public method is
-`render()`, which:
+`CardBuilder(spec, base_path, scale)` owns the canvas. Scaling is applied in
+the constructor, so the canvas and all element geometry share one scale
+factor. Its public method is `render()`, which:
 
-1. Applies `transform_card` (type casts, e.g. numeric text to str).
+1. Applies `transform_card` (type casts, color normalization, percentage
+   resolution, alias normalization).
 2. Runs `validate_card` (raises on any invalid property).
 3. Draws each element in list order through the matching renderer.
 4. Returns the composed RGBA image.
@@ -141,6 +153,9 @@ Elements get absolute positions via `_calculate_absolute_position`, which
 resolves `relative_to` against stored bounding boxes in `element_positions`.
 Every element with an `id` records its bounding box, so later elements can
 anchor to it. The card itself is registered by its optional `id`.
+
+`CardBuilder.build(output_path)` renders and saves in one call, which is what
+DeckSmith's deck pipeline uses.
 
 ### 4.4 `validate.py`
 
@@ -151,41 +166,90 @@ Three public pieces:
 | `CARD_SPEC`        | Schema of the card root (width, height, background, elements). |
 | `SPECS_FOR_TYPE`   | Schema per element type; merged with `ELEMENT_SPEC`.      |
 | `validate_card`    | Validates the root and every element, raising on failure.  |
-| `transform_card`   | Casts text values to str (or None) before validation.      |
+| `transform_card`   | Normalizes colors, resolves percentages, normalizes aliases and casts text values before validation. |
+| `scale_card`       | Scales every geometric value by a uniform factor.          |
 
 Schemas are expressed in the `jval` mini-language: `*` marks required keys,
-`?` optional, `<?str>` nullable strings, lists declare typed arrays.
+`?` optional, `<?str>` nullable strings, lists declare typed arrays. Because
+jval specs are single-typed, anything richer is normalized into that form
+before validation: colors become `[r, g, b, a]` lists (via `colors.py`),
+percentage strings become pixels, `overflow` aliases become mode names, and a
+string `font_path` becomes a one-element fallback list.
 
-### 4.5 `renderers/`
+### 4.5 `colors.py`
+
+`parse_color` accepts component lists, hex strings (`#rgb`, `#rgba`,
+`#rrggbb`, `#rrggbbaa`) and a small set of named colors, returning an
+`(r, g, b, a)` tuple. It is used by `transform_card` and by
+`CardBuilder` for the canvas background, which is parsed before validation.
+
+### 4.5.1 `effects.py`
+
+Element-level visual effects shared by text, images and shapes. Renderers
+draw the element on a transparent layer as usual, then call
+`apply_effects(layer, element, bbox)`, which crops the layer to the element
+bounding box plus margins and applies, in order: `blur`, `shadow`
+(`offset`, `blur`, `color`), `rotation` (around the element center,
+expanding) and `opacity`. It returns the processed region, the position to
+paste it back at, and the element's final bounding box. When no effect keys
+are present the renderers take the original `alpha_composite` path, so specs
+without effects render byte-identically to pre-effects baselines.
+
+`regular-polygon` keeps `rotation` as part of its geometry: the draw method
+pops it before the generic path, so it never triggers the layer rotation
+effect.
+
+### 4.5.2 `gradients.py`
+
+`build_gradient(size, from_color, to_color, type, angle)` produces linear
+(angle 0 = top-to-bottom) and radial (center outward) gradient images.
+`ShapeRenderer._draw_gradient` rasterizes the shape into a mask and pastes
+the gradient through it, then draws the outline on top.
+
+### 4.5.3 `schema.py`
+
+`build_json_schema` translates the jval specs into a draft-07 JSON Schema
+(the `--schema` CLI output), so editors can validate and autocomplete card
+specifications. The jval schemas remain the source of truth.
+
+### 4.6 `renderers/`
 
 Each renderer draws on a fresh transparent layer and alpha-composites it
 onto the card, so semi-transparent elements blend correctly regardless of
 order within one layer.
 
-- `TextRenderer.render` — loads a font (`font_path` + `font_size`, with
-  `base_path` resolution and `font_variant` support), applies width-based
-  wrapping, computes the anchor offset from the measured bounding box, draws
-  with `align`, `line_spacing`, `stroke_width`, `stroke_color`, and stores
-  the drawn bounding box under the element `id`.
-- `ImageRenderer.render` — resolves the path, applies `filters` (see 4.6),
+- `TextRenderer.render` — loads a font (`font_path` list tried in order +
+  `font_size`, with `base_path` resolution and `font_variant` support),
+  applies the `overflow` mode (`wrap` at `width`, `fit` scaling the font
+  down, `crop` cutting pixels, `overflow` unlimited), computes the anchor
+  offset from the measured bounding box, draws with `align`, `line_spacing`,
+  `letter_spacing` (per-character drawing), `stroke_width` and
+  `stroke_color`, and stores the drawn bounding box under the element `id`.
+- `ImageRenderer.render` — resolves the path, applies `filters` (see 4.7),
   computes the anchor offset from the filtered image size, pastes with
-  alpha mask when the source has one, stores the bounding box.
+  alpha mask when the source has transparency (palette images are converted
+  to RGBA first), stores the bounding box.
 - `ShapeRenderer.render` — dispatches by element type to one draw method.
   All shapes share `_draw_shape_generic`: resolve size, position, anchor
   offset and fill/outline colors, draw, store the bounding box. Shapes:
   `rectangle` (rounded corners, per-corner control), `circle`, `ellipse`,
-  `polygon` (arbitrary vertices), `regular-polygon` (radius, sides, rotation).
+  `line` (`position` is `[x1, y1, x2, y2]`: the bounding rectangle the line
+  crosses diagonally; `thickness`, `color`; `relative_to` moves the whole
+  rectangle; `anchor` is not supported), `polygon` (arbitrary vertices),
+  `regular-polygon` (radius, sides, rotation).
 
-### 4.6 `image_ops.py`
+### 4.7 `image_ops.py`
 
 `ImageOps.apply_filters` applies named filters in spec order. Supported
 filters: `crop_top`, `crop_bottom`, `crop_left`, `crop_right` (negative
 values pad with transparency), `crop_box` (`[x, y, w, h]` window that pads
 outside the source), `resize` (one axis may be None to keep aspect ratio),
 `rotate` (degrees, expands canvas), `flip` (`horizontal`/`vertical`),
-`opacity` (0–100 percent). Unknown filter names are ignored.
+`opacity` (0–100 percent), `saturate`, `contrast`, `brightness`
+(multipliers), `greyscale` (boolean) and `blur` (radius). Unknown filter
+names raise a `ValueError` listing the supported filters.
 
-### 4.7 `utils.py`
+### 4.8 `utils.py`
 
 | Function          | Responsibility                                          |
 | ----------------- | -------------------------------------------------------- |
@@ -196,7 +260,7 @@ outside the source), `resize` (one axis may be None to keep aspect ratio),
 Anchor names: `top-left`, `top-center`, `top-right`, `middle-left`,
 `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.
 
-### 4.8 `logger.py`
+### 4.9 `logger.py`
 
 Module-level `logger`, configured once at import:
 

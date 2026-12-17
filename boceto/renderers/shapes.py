@@ -7,7 +7,11 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
+from boceto.effects import apply_effects, has_element_effects
+from boceto.gradients import build_gradient
 from boceto.utils import apply_anchor
+
+DEFAULT_OUTLINE_WIDTH = 1
 
 
 class ShapeRenderer:
@@ -36,6 +40,7 @@ class ShapeRenderer:
         draw_methods = {
             "circle": self._draw_shape_circle,
             "ellipse": self._draw_shape_ellipse,
+            "line": self._draw_shape_line,
             "polygon": self._draw_shape_polygon,
             "regular-polygon": self._draw_shape_regular_polygon,
             "rectangle": self._draw_shape_rectangle,
@@ -70,21 +75,62 @@ class ShapeRenderer:
         layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
         layer_draw = ImageDraw.Draw(layer, "RGBA")
 
-        draw_func(layer_draw, absolute_pos, element)
+        if "gradient" in element:
+            self._draw_gradient(layer, element, absolute_pos, size, draw_func)
+        else:
+            draw_func(layer_draw, absolute_pos, element)
 
-        card = Image.alpha_composite(card, layer)
+        bbox = (
+            absolute_pos[0],
+            absolute_pos[1],
+            absolute_pos[0] + size[0],
+            absolute_pos[1] + size[1],
+        )
+
+        if has_element_effects(element):
+            region, paste_pos, final_bbox = apply_effects(layer, element, bbox)
+            card.paste(region, paste_pos, mask=region)
+        else:
+            card = Image.alpha_composite(card, layer)
+            final_bbox = bbox
 
         if "id" in element:
-            store_pos_func(
-                element["id"],
-                (
-                    absolute_pos[0],
-                    absolute_pos[1],
-                    absolute_pos[0] + size[0],
-                    absolute_pos[1] + size[1],
-                ),
-            )
+            store_pos_func(element["id"], final_bbox)
         return card
+
+    def _draw_gradient(
+        self,
+        layer: Image.Image,
+        element: dict[str, Any],
+        absolute_pos: tuple[int, int],
+        size: tuple[int, int],
+        draw_func,
+    ):
+        """Draws the shape filled with a gradient through a shape mask."""
+        gradient = element["gradient"]
+        gradient_image = build_gradient(
+            (int(size[0]), int(size[1])),
+            tuple(gradient["from"]),
+            tuple(gradient["to"]),
+            gradient.get("type", "linear"),
+            gradient.get("angle", 0),
+        )
+        mask = Image.new("L", layer.size, 0)
+        mask_draw = ImageDraw.Draw(mask)
+        filled_element = element | {"fill": 255}
+        draw_func(mask_draw, absolute_pos, filled_element)
+        mask = mask.crop(
+            (
+                absolute_pos[0],
+                absolute_pos[1],
+                absolute_pos[0] + size[0],
+                absolute_pos[1] + size[1],
+            )
+        )
+        layer.paste(gradient_image, absolute_pos, mask)
+        if element.get("outline_color") is not None:
+            layer_draw = ImageDraw.Draw(layer, "RGBA")
+            draw_func(layer_draw, absolute_pos, element | {"fill": None})
 
     def _draw_shape_circle(
         self,
@@ -103,7 +149,7 @@ class ShapeRenderer:
                 radius,
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
-                width=element.get("outline_width", 1),
+                width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),
             )
 
         return self._draw_shape_generic(
@@ -131,12 +177,53 @@ class ShapeRenderer:
                 bbox,
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
-                width=element.get("outline_width", 1),
+                width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),
             )
 
         return self._draw_shape_generic(
             card, element, draw, lambda _: size, calculate_pos_func, store_pos_func
         )
+
+    def _draw_shape_line(
+        self,
+        card: Image.Image,
+        element: dict[str, Any],
+        calculate_pos_func,
+        store_pos_func,
+    ) -> Image.Image:
+        assert element.pop("type") == "line", "Element type must be 'line'"
+        if "anchor" in element:
+            raise ValueError(
+                "line does not support anchor; use relative_to to place it"
+            )
+        thickness = element.get("thickness", DEFAULT_OUTLINE_WIDTH)
+        if "color" in element:
+            element["fill"] = tuple(element["color"])
+
+        geometry = calculate_pos_func(element)
+        start = (int(geometry[0]), int(geometry[1]))
+        end = (int(geometry[2]), int(geometry[3]))
+
+        layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        layer_draw = ImageDraw.Draw(layer, "RGBA")
+        layer_draw.line(
+            (start[0], start[1], end[0], end[1]),
+            fill=element.get("fill"),
+            width=thickness,
+        )
+
+        bbox = _line_bbox(start, end, thickness)
+
+        if has_element_effects(element):
+            region, paste_pos, final_bbox = apply_effects(layer, element, bbox)
+            card.paste(region, paste_pos, mask=region)
+        else:
+            card = Image.alpha_composite(card, layer)
+            final_bbox = bbox
+
+        if "id" in element:
+            store_pos_func(element["id"], final_bbox)
+        return card
 
     def _draw_shape_polygon(
         self,
@@ -168,7 +255,7 @@ class ShapeRenderer:
                 final_points,
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
-                width=element.get("outline_width", 1),
+                width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),
             )
 
         return self._draw_shape_generic(
@@ -186,16 +273,19 @@ class ShapeRenderer:
             "Element type must be 'regular-polygon'"
         )
         radius = element["radius"]
+        # The polygon's own rotation is part of its geometry, not a layer effect;
+        # popping it keeps the element-level rotation effect from triggering.
+        shape_rotation = element.pop("rotation", 0)
 
         def draw(layer_draw, pos, element):
             center_pos = (pos[0] + radius, pos[1] + radius)
             layer_draw.regular_polygon(
                 (center_pos[0], center_pos[1], radius),
                 n_sides=element["sides"],
-                rotation=element.get("rotation", 0),
+                rotation=shape_rotation,
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
-                width=element.get("outline_width", 1),
+                width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),
             )
 
         return self._draw_shape_generic(
@@ -226,10 +316,25 @@ class ShapeRenderer:
                 radius=element.get("corner_radius", 0),
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
-                width=element.get("outline_width", 1),
+                width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),
                 corners=element.get("corners", None),
             )
 
         return self._draw_shape_generic(
             card, element, draw, lambda _: size, calculate_pos_func, store_pos_func
         )
+
+
+def _line_bbox(
+    start: tuple[int, int], end: tuple[int, int], thickness: int
+) -> tuple[int, int, int, int]:
+    """Returns the bounding box of a line segment, padded by half its thickness."""
+    min_x, max_x = sorted((start[0], end[0]))
+    min_y, max_y = sorted((start[1], end[1]))
+    half = thickness / 2
+    return (
+        int(min_x - half),
+        int(min_y - half),
+        int(max_x + half),
+        int(max_y + half),
+    )

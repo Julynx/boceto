@@ -1,0 +1,157 @@
+{
+  "width": 700,
+  "height": 420,
+  "background_color": "#101622",
+  "elements": [
+    {
+      "type": "rectangle",
+      "size": [
+        300,
+        "100%"
+      ],
+      "gradient": {
+        "from": "#1c263a",
+        "to": "#2f4468"
+      },
+      "id": "panel"
+    },
+    {
+      "type": "line",
+      "position": [
+        330,
+        40,
+        332,
+        40
+      ],
+      "thickness": 2,
+      "color": "#5f7ba8",
+      "relative_to": [
+        "panel",
+        "top-left"
+      ],
+      "id": "divider"
+    },
+    {
+      "type": "text",
+      "text": "Overflow crop:",
+      "color": "#ffcc66",
+      "font_size": 18,
+      "position": [
+        10,
+        12
+      ],
+      "relative_to": [
+        "divider",
+        "bottom-left"
+      ],
+      "id": "label"
+    },
+    {
+      "type": "text",
+      "text": "This long line will be cut at the limit",
+      "color": "white",
+      "font_size": 18,
+      "overflow": "crop",
+      "position": [
+        10,
+        8
+      ],
+      "relative_to": [
+        "label",
+        "bottom-left"
+      ],
+      "id": "crop",
+      "width": 200
+    },
+    {
+      "type": "text",
+      "text": "This long line will shrink to fit the limit",
+      "color": "white",
+      "font_size": 18,
+      "overflow": "fit",
+      "position": [
+        10,
+        8
+      ],
+      "relative_to": [
+        "crop",
+        "bottom-left"
+      ],
+      "id": "fit",
+      "width": 200
+    },
+    {
+      "type": "text",
+      "text": "shadow text",
+      "color": "white",
+      "font_size": 24,
+      "position": [
+        380,
+        60
+      ],
+      "shadow": {
+        "offset": [
+          3,
+          3
+        ],
+        "blur": 3,
+        "color": "#000000"
+      },
+      "id": "shadow"
+    },
+    {
+      "type": "text",
+      "text": "rotated banner",
+      "color": "#66ff99",
+      "font_size": 22,
+      "position": [
+        430,
+        200
+      ],
+      "rotation": 12,
+      "id": "rot"
+    },
+    {
+      "type": "text",
+      "text": "spaced letters",
+      "color": "white",
+      "font_size": 18,
+      "letter_spacing": 6,
+      "position": [
+        380,
+        320
+      ],
+      "id": "spaced"
+    },
+    {
+      "type": "circle",
+      "radius": 40,
+      "position": [
+        600,
+        90
+      ],
+      "gradient": {
+        "from": "#ff6666",
+        "to": "#6666ff",
+        "type": "radial"
+      },
+      "id": "ball"
+    },
+    {
+      "type": "image",
+      "path": "example.webp",
+      "position": [
+        540,
+        200
+      ],
+      "filters": {
+        "resize": [
+          120,
+          120
+        ]
+      },
+      "opacity": 40,
+      "id": "img"
+    }
+  ]
+}

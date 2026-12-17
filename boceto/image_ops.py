@@ -1,10 +1,15 @@
 """
 This module contains image processing operations (filters) used by CardBuilder.
+
+Unknown filter names raise a ValueError, so a typo in a specification fails
+loudly instead of being silently ignored.
 """
 
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
+
+ADJUSTMENT_FILTERS = ("saturate", "contrast", "brightness")
 
 
 class ImageOps:
@@ -24,9 +29,18 @@ class ImageOps:
         """
         for filter_name, filter_value in filters.items():
             filter_method_name = f"_filter_{filter_name}"
-            if hasattr(ImageOps, filter_method_name):
-                filter_method = getattr(ImageOps, filter_method_name)
-                img = filter_method(img, filter_value)
+            if not hasattr(ImageOps, filter_method_name):
+                supported = [
+                    name.removeprefix("_filter_")
+                    for name in dir(ImageOps)
+                    if name.startswith("_filter_")
+                ]
+                raise ValueError(
+                    f"Unknown image filter: {filter_name!r}. "
+                    f"Supported filters: {', '.join(supported)}"
+                )
+            filter_method = getattr(ImageOps, filter_method_name)
+            img = filter_method(img, filter_value)
         return img
 
     @staticmethod
@@ -130,3 +144,25 @@ class ImageOps:
         alpha = alpha.point(lambda p: int(p * opacity / 100))
         img.putalpha(alpha)
         return img
+
+    @staticmethod
+    def _filter_saturate(img: Image.Image, factor: float) -> Image.Image:
+        return ImageEnhance.Color(img).enhance(factor)
+
+    @staticmethod
+    def _filter_contrast(img: Image.Image, factor: float) -> Image.Image:
+        return ImageEnhance.Contrast(img).enhance(factor)
+
+    @staticmethod
+    def _filter_brightness(img: Image.Image, factor: float) -> Image.Image:
+        return ImageEnhance.Brightness(img).enhance(factor)
+
+    @staticmethod
+    def _filter_greyscale(img: Image.Image, enabled: bool) -> Image.Image:
+        if not enabled:
+            return img
+        return img.convert("L").convert("RGBA")
+
+    @staticmethod
+    def _filter_blur(img: Image.Image, radius: float) -> Image.Image:
+        return img.filter(ImageFilter.GaussianBlur(radius))

@@ -3,17 +3,17 @@ This module contains the CardBuilder class,
 which is used to create card images based on a YAML specification.
 """
 
-import operator
 import traceback
 from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
 
+from boceto.colors import parse_color
 from boceto.logger import logger
 from boceto.renderers import ImageRenderer, ShapeRenderer, TextRenderer
 from boceto.utils import apply_anchor, int_tuple
-from boceto.validate import transform_card, validate_card
+from boceto.validate import scale_card, transform_card, validate_card
 
 
 class CardBuilder:
@@ -27,7 +27,9 @@ class CardBuilder:
             A dictionary mapping element IDs to their bounding boxes.
     """
 
-    def __init__(self, spec: dict[str, Any], base_path: Path | None = None):
+    def __init__(
+        self, spec: dict[str, Any], base_path: Path | None = None, scale: float = 1
+    ):
         """
         Initializes the CardBuilder with a card specification.
 
@@ -35,12 +37,16 @@ class CardBuilder:
             spec (Dict[str, Any]): The specification for the card.
             base_path (Optional[Path]): The base path for resolving
                 relative file paths of fonts and images.
+            scale (float): Uniform scale factor applied to the canvas,
+                element geometry and font sizes.
         """
-        self.spec = spec
+        self.spec = scale_card(spec, scale)
         self.base_path = base_path
         width = self.spec.get("width", 250)
         height = self.spec.get("height", 350)
-        background_color = tuple(self.spec.get("background_color", (255, 255, 255, 0)))
+        background_color = parse_color(
+            self.spec.get("background_color", (255, 255, 255, 0))
+        )
         self.card: Image.Image = Image.new("RGBA", (width, height), background_color)
         self.draw: ImageDraw.ImageDraw = ImageDraw.Draw(self.card, "RGBA")
         self.element_positions: dict[str, tuple[int, int, int, int]] = {}
@@ -77,8 +83,11 @@ class CardBuilder:
         parent_bbox = self.element_positions[relative_identifier]
         anchor_point = apply_anchor(parent_bbox, anchor)
 
-        offset = tuple(element.get("position", [0, 0]))
-        return int_tuple(tuple(map(operator.add, anchor_point, offset)))
+        offset = tuple(
+            anchor_point[index % 2] + value
+            for index, value in enumerate(element.get("position", [0, 0]))
+        )
+        return int_tuple(offset)
 
     def _store_element_position(
         self, element_identifier: str, bbox: tuple[int, int, int, int]
@@ -105,6 +114,7 @@ class CardBuilder:
             "image": self._render_image,
             "circle": self._render_shape,
             "ellipse": self._render_shape,
+            "line": self._render_shape,
             "polygon": self._render_shape,
             "regular-polygon": self._render_shape,
             "rectangle": self._render_shape,
@@ -126,7 +136,7 @@ class CardBuilder:
                     )
                     raise
             else:
-                logger.warning("Unknown element type: %s", element_type)
+                raise ValueError(f"Unknown element type: {element_type}")
 
         return self.card
 
@@ -158,3 +168,15 @@ class CardBuilder:
             self._store_element_position,
         )
         self.draw = ImageDraw.Draw(self.card, "RGBA")
+
+    def build(self, output_path: Path):
+        """
+        Renders the card and saves it to the given path.
+
+        Args:
+            output_path (Path): The path where the card image will be saved.
+        """
+        card = self.render()
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        card.save(output_path)
+        logger.info("(✔) Card saved to %s", output_path)

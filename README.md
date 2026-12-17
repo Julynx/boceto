@@ -20,6 +20,20 @@ uv sync
 
 ```bash
 boceto card.yaml --output card.png
+boceto card.json --output card.png
+cat card.yaml | boceto --output card.png
+
+# Render at 2x for print or retina output:
+boceto card.yaml --scale 2 --output card_2x.png
+
+# Inspect layout programmatically (element id -> bounding box):
+boceto card.yaml --info
+
+# Draw element ids and bounding box outlines over the image:
+boceto card.yaml --debug --output debug.png
+
+# Print a JSON Schema of the specification (for editor validation):
+boceto --schema > boceto.schema.json
 ```
 
 The specification can be YAML or JSON, passed as a file or piped to stdin:
@@ -87,6 +101,23 @@ elements:
 Elements are drawn in list order. Any element with an `id` can be used as a
 reference by later elements through `relative_to` and `anchor`.
 
+### Python API
+
+boceto is also a library. The same specification dictionaries the CLI consumes
+can be rendered directly:
+
+```python
+from boceto import render_card
+
+spec = {"width": 250, "height": 350, "elements": [...]}
+image = render_card(spec)              # RGBA PIL image
+image = render_card(spec, scale=2)     # render at 2x
+```
+
+`CardBuilder(spec, base_path).render()` and `load_spec(path)` are exported for
+finer control, and `builder.element_positions` maps element ids to their
+bounding boxes after rendering.
+
 ### Canvas
 
 | Key                | Required | Default     | Description                  |
@@ -99,29 +130,46 @@ reference by later elements through `relative_to` and `anchor`.
 
 | Key           | Default   | Description                                                                |
 | ------------- | --------- | -------------------------------------------------------------------------- |
-| `type`        | -         | One of `text`, `image`, `rectangle`, `circle`, `ellipse`, `polygon`, `regular-polygon`. |
+| `type`        | -         | One of `text`, `image`, `rectangle`, `circle`, `ellipse`, `line`, `polygon`, `regular-polygon`. |
 | `id`          | -         | Name used by later elements for `relative_to`.                              |
 | `position`    | `[0, 0]`  | Absolute `[x, y]` position, or offset when `relative_to` is set.            |
 | `relative_to` | -         | `[id, anchor]`: place the element at the given anchor of another element.   |
 | `anchor`      | -         | Which point of this element lands on `position`. One of `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
+| `opacity`     | `100`     | Opacity percentage applied to the whole element.                            |
+| `rotation`    | `0`       | Rotation of the whole element around its center, in degrees. Ignored by `regular-polygon`, whose `rotation` is part of its geometry. |
+| `blur`        | `0`       | Gaussian blur radius applied to the whole element.                          |
+| `shadow`      | -         | Drop shadow: `{offset: [x, y], blur, color}`.                               |
 
 Without `anchor`, the position is the element's top-left corner.
 Without `relative_to`, the position is relative to the canvas top-left corner.
+
+Coordinates accept percentages: `"50%"` resolves to half the canvas width for
+the horizontal axis and half the canvas height for the vertical axis.
+
+### Colors
+
+Every color accepts a component list `[r, g, b]` or `[r, g, b, a]`, a hex
+string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or a named color: `black`,
+`white`, `red`, `green`, `lime`, `blue`, `yellow`, `cyan`, `magenta`, `orange`,
+`purple`, `pink`, `brown`, `gray`/`grey`, `lightgray`/`lightgrey`,
+`darkgray`/`darkgrey`, `transparent`.
 
 ### Text
 
 | Key            | Default    | Description                                             |
 | -------------- | ---------- | ------------------------------------------------------- |
 | `text`         | -          | Text to draw.                                           |
-| `font_path`    | PIL default| Path to a TrueType font file.                           |
+| `font_path`    | PIL default| Path to a TrueType font file, or a list of candidates tried in order. |
 | `font_size`    | `10`       | Font size in pixels.                                    |
 | `font_variant` | -          | Named variation of a variable font, e.g. `Bold`.        |
-| `width`        | -          | Wrap the text at this width, in pixels.                 |
+| `width`        | -          | Width limit in pixels.                                  |
+| `overflow`     | `wrap`     | `wrap` breaks lines at `width`; `fit` scales the font down so the text fits; `crop` cuts the text off at `width`; `overflow` lets the text extend beyond it. `true`/`1`/`yes` are aliases for `overflow`, `false`/`0`/`no` are aliases for `crop`. |
+| `letter_spacing` | `0`      | Extra spacing between characters, in pixels.            |
 | `align`        | `left`     | `left`, `center` or `right`.                            |
 | `line_spacing` | `4`        | Extra spacing between lines, in pixels.                 |
-| `color`        | `black`    | Text color as `[r, g, b]`.                              |
+| `color`        | `black`    | Text color.                                             |
 | `stroke_width` | `0`        | Outline width around glyphs, in pixels.                 |
-| `stroke_color` | -          | Outline color as `[r, g, b]`.                           |
+| `stroke_color` | -          | Outline color.                                          |
 
 ### Image
 
@@ -143,16 +191,40 @@ Filters:
 | `rotate`      | degrees                 | Rotate counter-clockwise, expanding the canvas.  |
 | `flip`        | `horizontal`/`vertical` | Flip the image.                                  |
 | `opacity`     | `0`-`100`               | Opacity percentage.                              |
+| `saturate`    | `0`+ multiplier         | Color saturation multiplier.                     |
+| `contrast`    | `0`+ multiplier         | Contrast multiplier.                             |
+| `brightness`  | `0`+ multiplier         | Brightness multiplier.                           |
+| `greyscale`   | boolean                 | Convert to greyscale.                            |
+| `blur`        | radius in pixels        | Gaussian blur.                                   |
+
+Unknown filter names raise an error.
+
+### Line
+
+The line is drawn diagonally inside the rectangle given by `position`:
+`[x1, y1, x2, y2]` are the two opposite corners.
+
+| Key         | Required | Description                                                     |
+| ----------- | -------- | --------------------------------------------------------------- |
+| `position`  | Yes      | `[x1, y1, x2, y2]`: the two corners of the line's bounding rectangle. |
+| `thickness` | No       | Line width in pixels (default `1`).                             |
+| `color`     | No       | Line color.                                                     |
+
+With `relative_to`, the whole rectangle moves as a block: the coordinates
+become offsets from the resolved anchor point. `anchor` is not supported.
 
 ### Shapes
 
-Shapes support `color`, `outline_color` and `outline_width` (default width `1`).
+Shapes support `color`, `outline_color`, `outline_width` (default width `1`)
+and `gradient` (`{from, to, type: linear|radial, angle}`, angle in degrees,
+0 = top-to-bottom).
 
 | Key         | Required       | Description                                              |
 | ----------- | -------------- | -------------------------------------------------------- |
 | `rectangle` | `size`         | Optional `corner_radius` and `corners` (4 booleans).      |
 | `circle`    | `radius`       | -                                                        |
 | `ellipse`   | `size`         | -                                                        |
+| `line`      | `end`          | See Line.                                                |
 | `polygon`   | `points`       | List of `[x, y]` vertices.                               |
 | `regular-polygon` | `radius`, `sides` | Optional `rotation` in degrees.              |
 
