@@ -11,6 +11,11 @@ from PIL import Image, ImageEnhance, ImageFilter
 
 ADJUSTMENT_FILTERS = ("saturate", "contrast", "brightness")
 
+# Image modes that every supported filter can process directly. Other modes
+# (palette, bilevel, integer and float images) are converted to RGBA first,
+# because Pillow's filters and enhancement kernels reject them.
+FILTERABLE_MODES = ("RGB", "RGBA", "L", "LA", "CMYK")
+
 
 class ImageOps:
     """
@@ -21,12 +26,19 @@ class ImageOps:
     def apply_filters(img: Image.Image, filters: dict[str, Any]) -> Image.Image:
         """
         Applies a set of filters to an image.
+
+        Images in modes the filters cannot process (palette, bilevel, integer
+        and float images) are converted to RGBA first, so filtering never fails
+        with an "image has wrong mode" error.
+
         Args:
             img (Image.Image): The image to process.
             filters (Dict[str, Any]): A dictionary of filters to apply.
         Returns:
             Image.Image: The processed image.
         """
+        if filters and img.mode not in FILTERABLE_MODES:
+            img = img.convert("RGBA")
         for filter_name, filter_value in filters.items():
             filter_method_name = f"_filter_{filter_name}"
             if not hasattr(ImageOps, filter_method_name):

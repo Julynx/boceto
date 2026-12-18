@@ -89,7 +89,8 @@ class ShapeRenderer:
 
         if has_element_effects(element):
             region, paste_pos, final_bbox = apply_effects(layer, element, bbox)
-            card.paste(region, paste_pos, mask=region)
+            if region.width and region.height:
+                card.alpha_composite(region, dest=paste_pos)
         else:
             card = Image.alpha_composite(card, layer)
             final_bbox = bbox
@@ -216,7 +217,8 @@ class ShapeRenderer:
 
         if has_element_effects(element):
             region, paste_pos, final_bbox = apply_effects(layer, element, bbox)
-            card.paste(region, paste_pos, mask=region)
+            if region.width and region.height:
+                card.alpha_composite(region, dest=paste_pos)
         else:
             card = Image.alpha_composite(card, layer)
             final_bbox = bbox
@@ -273,16 +275,12 @@ class ShapeRenderer:
             "Element type must be 'regular-polygon'"
         )
         radius = element["radius"]
-        # The polygon's own rotation is part of its geometry, not a layer effect;
-        # popping it keeps the element-level rotation effect from triggering.
-        shape_rotation = element.pop("rotation", 0)
 
         def draw(layer_draw, pos, element):
             center_pos = (pos[0] + radius, pos[1] + radius)
             layer_draw.regular_polygon(
                 (center_pos[0], center_pos[1], radius),
                 n_sides=element["sides"],
-                rotation=shape_rotation,
                 fill=element.get("fill", None),
                 outline=element.get("outline_color", None),
                 width=element.get("outline_width", DEFAULT_OUTLINE_WIDTH),

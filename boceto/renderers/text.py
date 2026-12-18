@@ -3,6 +3,7 @@ This module contains the TextRenderer class for drawing text on cards.
 """
 
 import operator
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -51,8 +52,9 @@ class TextRenderer:
         layer, text_bbox = self._draw_text_layer(card, element)
 
         if has_element_effects(element):
-            layer, paste_pos, final_bbox = apply_effects(layer, element, text_bbox)
-            card.paste(layer, paste_pos, mask=layer)
+            region, paste_pos, final_bbox = apply_effects(layer, element, text_bbox)
+            if region.width and region.height:
+                card.alpha_composite(region, dest=paste_pos)
         else:
             card = Image.alpha_composite(card, layer)
             final_bbox = text_bbox
@@ -104,7 +106,13 @@ class TextRenderer:
         if element["overflow"] == "wrap":
             if limit is None:
                 return text
-            return get_wrapped_text(text, font, limit)
+            measure = None
+            if element.get("letter_spacing"):
+                spacing = int(element["letter_spacing"])
+                measure = partial(
+                    self._letter_spaced_line_width, font=font, spacing=spacing
+                )
+            return get_wrapped_text(text, font, limit, measure)
 
         if element["overflow"] == "fit":
             return self._fit_text(text, font, limit, element)
@@ -274,22 +282,70 @@ class TextRenderer:
     ) -> tuple[int, int, int, int]:
         """Measures the text bounding box at a position (final by default)."""
         if element.get("letter_spacing"):
-            return self._measure_letter_spaced(element)
+            return self._measure_letter_spaced(
+                element, element["position"] if xy is None else xy
+            )
         bbox = draw.textbbox(
             xy=element["position"] if xy is None else xy,
             text=element["text"],
             font=element["font"],
+            stroke_width=element.get("stroke_width", 0),
             **self._get_measure_kwargs(element),
         )
         return bbox
 
     def _measure_letter_spaced(
-        self, element: dict[str, Any]
+        self, element: dict[str, Any], xy: tuple[float, float]
     ) -> tuple[int, int, int, int]:
-        """Measures the bounding box of letter-spaced text."""
-        width, height = self._letter_spaced_size(element)
-        x, y = element["position"]
-        return (int(x), int(y), int(x + width), int(y + height))
+        """
+        Measures the ink bounding box of letter-spaced text at a position.
+
+        Mirrors _draw_letter_spaced: every character is drawn individually, so
+        the box is the union of the per-character ink boxes along each line.
+        """
+        font = element["font"]
+        stroke_width = element.get("stroke_width", 0)
+        spacing = int(element.get("letter_spacing", 0))
+        line_spacing = element.get("line_spacing", DEFAULT_LINE_SPACING)
+        align = element.get("align", "left")
+        ascent, descent = font.getmetrics()
+        line_height = ascent + descent
+        lines = element["text"].split("\n")
+        line_widths = [
+            self._letter_spaced_line_width(line, font, spacing) for line in lines
+        ]
+        block_width = max(line_widths, default=0)
+
+        x, y = xy
+        bbox = None
+        for line, line_width in zip(lines, line_widths, strict=True):
+            cursor = x + self._align_offset(align, block_width - line_width)
+            for char in line:
+                char_left, char_top, char_right, char_bottom = font.getbbox(
+                    char, stroke_width=stroke_width
+                )
+                char_box = (
+                    cursor + char_left,
+                    y + char_top,
+                    cursor + char_right,
+                    y + char_bottom,
+                )
+                bbox = (
+                    char_box
+                    if bbox is None
+                    else (
+                        min(bbox[0], char_box[0]),
+                        min(bbox[1], char_box[1]),
+                        max(bbox[2], char_box[2]),
+                        max(bbox[3], char_box[3]),
+                    )
+                )
+                cursor += font.getlength(char) + spacing
+            y += line_height + line_spacing
+
+        if bbox is None:
+            return (round(x), round(y), round(x), round(y))
+        return tuple(round(value) for value in bbox)
 
     def _letter_spaced_size(self, element: dict[str, Any]) -> tuple[float, float]:
         """Returns the width and height of the letter-spaced text block."""

@@ -63,7 +63,8 @@ class ImageRenderer:
 
         if has_element_effects(element):
             region, paste_pos, final_bbox = apply_effects(layer, element, bbox)
-            card.paste(region, paste_pos, mask=region)
+            if region.width and region.height:
+                card.alpha_composite(region, dest=paste_pos)
         else:
             card = Image.alpha_composite(card, layer)
             final_bbox = bbox

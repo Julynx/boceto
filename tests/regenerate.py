@@ -26,6 +26,8 @@ REGRESSION_SPECS = [
     ("transparency_test.json", "transparency_card_1.png"),
     ("text_transparency_test.json", "text_transparency_card_1.png"),
     ("opacity_test.json", "opacity_card_1.png"),
+    ("features/all_features.json", "features_all.png"),
+    ("features/overflow_modes.json", "features_overflow_modes.png"),
 ]
 
 

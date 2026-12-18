@@ -139,7 +139,9 @@ the working directory.
 
 ### 4.3 `card_builder.py`
 
-`CardBuilder(spec, base_path, scale)` owns the canvas. Scaling is applied in
+`CardBuilder(spec, base_path, scale)` owns the canvas. It deep-copies the
+spec in the constructor, so rendering never mutates the caller's dictionary
+and one spec can render repeatedly. Scaling is applied in
 the constructor, so the canvas and all element geometry share one scale
 factor. Its public method is `render()`, which:
 
@@ -187,17 +189,27 @@ string `font_path` becomes a one-element fallback list.
 
 Element-level visual effects shared by text, images and shapes. Renderers
 draw the element on a transparent layer as usual, then call
-`apply_effects(layer, element, bbox)`, which crops the layer to the element
-bounding box plus margins and applies, in order: `blur`, `shadow`
-(`offset`, `blur`, `color`), `rotation` (around the element center,
-expanding) and `opacity`. It returns the processed region, the position to
-paste it back at, and the element's final bounding box. When no effect keys
-are present the renderers take the original `alpha_composite` path, so specs
-without effects render byte-identically to pre-effects baselines.
+`apply_effects(layer, element, bbox)`, which crops the layer around the
+element bounding box with a symmetric margin large enough to hold every
+effect (crop pads areas past the card edges with transparency) and applies,
+in order: `rotation` (around the element center, expanding), `blur`,
+`shadow` (`offset`, `blur`, `color`, composited as its own layer under the
+element) and `opacity`.
 
-`regular-polygon` keeps `rotation` as part of its geometry: the draw method
-pops it before the generic path, so it never triggers the layer rotation
-effect.
+Effects decorate the element without ever moving it: the element content
+stays anchored to its bounding box, whatever the shadow offset, blur radius
+or rotation angle are, and the returned bounding box is the element
+geometry, so `relative_to` anchoring is unaffected. The function returns the
+processed region, the position to paste it back at (clipped to the card),
+and the element bounding box. Renderers composite the region with
+`alpha_composite`, so semi-transparent elements blend correctly even on
+transparent cards. When no effect keys are present the renderers take the
+original `alpha_composite` path, so specs without effects render
+byte-identically to pre-effects baselines.
+
+`rotation` is a top-level property of every element type, including
+`regular-polygon`, where it rotates the drawn polygon with the generic
+layer rotation.
 
 ### 4.5.2 `gradients.py`
 
@@ -220,7 +232,8 @@ order within one layer.
 
 - `TextRenderer.render` — loads a font (`font_path` list tried in order +
   `font_size`, with `base_path` resolution and `font_variant` support),
-  applies the `overflow` mode (`wrap` at `width`, `fit` scaling the font
+  applies the `overflow` mode (`wrap` at `width`, measured with the letter
+  spacing when present; `fit` scaling the font
   down, `crop` cutting pixels, `overflow` unlimited), computes the anchor
   offset from the measured bounding box, draws with `align`, `line_spacing`,
   `letter_spacing` (per-character drawing), `stroke_width` and
@@ -236,7 +249,7 @@ order within one layer.
   `line` (`position` is `[x1, y1, x2, y2]`: the bounding rectangle the line
   crosses diagonally; `thickness`, `color`; `relative_to` moves the whole
   rectangle; `anchor` is not supported), `polygon` (arbitrary vertices),
-  `regular-polygon` (radius, sides, rotation).
+  `regular-polygon` (radius, sides).
 
 ### 4.7 `image_ops.py`
 
@@ -247,13 +260,16 @@ outside the source), `resize` (one axis may be None to keep aspect ratio),
 `rotate` (degrees, expands canvas), `flip` (`horizontal`/`vertical`),
 `opacity` (0–100 percent), `saturate`, `contrast`, `brightness`
 (multipliers), `greyscale` (boolean) and `blur` (radius). Unknown filter
-names raise a `ValueError` listing the supported filters.
+names raise a `ValueError` listing the supported filters. Images in modes
+the filters cannot process (palette, bilevel, integer and float images) are
+converted to RGBA first, so filtering never fails with an "image has wrong
+mode" error.
 
 ### 4.8 `utils.py`
 
 | Function          | Responsibility                                          |
 | ----------------- | -------------------------------------------------------- |
-| `get_wrapped_text`| Greedy word wrap measured with the target font.           |
+| `get_wrapped_text`| Greedy word wrap measured with the target font (an optional measuring function, used for letter-spaced text). |
 | `apply_anchor`    | Maps an anchor name to a point of a size or bounding box. |
 | `int_tuple`       | Casts a tuple's values to int, skipping non-numeric ones. |
 
@@ -326,7 +342,7 @@ tests/
 
 ### 8.2 Coverage
 
-- **End-to-end success**: all six regression specs render to file, YAML and
+- **End-to-end success**: all eight regression specs render to file, YAML and
   JSON from both file and stdin, stdout bytes, output directory creation,
   format inference from extension, explicit `--format`.
 - **End-to-end failure**: unparseable spec, non-mapping root, unknown element
@@ -361,9 +377,11 @@ test pass without checking the visual difference first.
 ### 8.4 Verified port parity
 
 The renderer was verified to produce byte-identical output to DeckSmith
-0.9.9's single-card path for all six regression specs in the same
-environment (March 2026 baselines, regenerated December 2026 after a
-kerning change in the rendering stack).
+0.9.9's single-card path for the regression specs in the same environment
+(March 2026 baselines). The baselines were regenerated in December 2026,
+first after a kerning change in the rendering stack, and again after fixing
+the effects geometry (effects no longer displace the element) and the
+regular-polygon rotation move to the top-level property.
 
 ## 9. Packaging
 

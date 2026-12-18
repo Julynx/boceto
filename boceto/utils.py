@@ -3,28 +3,38 @@ This module provides utility functions for text wrapping and positioning.
 """
 
 import contextlib
+from collections.abc import Callable
 
 from PIL import ImageFont
 
 
-def get_wrapped_text(text: str, font: ImageFont.ImageFont, line_length: int) -> str:
+def get_wrapped_text(
+    text: str,
+    font: ImageFont.ImageFont,
+    line_length: int,
+    measure: Callable[[str], float] | None = None,
+) -> str:
     """
     Wraps text to fit within a specified line length using the given font,
     preserving existing newlines.
+
     Args:
         text (str): The text to wrap.
         font (ImageFont.ImageFont): The font to use for measuring text length.
         line_length (int): The maximum length of each line in pixels.
+        measure (Callable): Optional function returning the rendered width of
+            one string; defaults to font.getlength.
 
     Returns:
         str: The wrapped text with newlines inserted where necessary.
     """
+    measure = font.getlength if measure is None else measure
     wrapped_lines = []
     for line in text.split("\n"):
         lines = [""]
         for word in line.split():
             line_to_check = f"{lines[-1]} {word}".strip()
-            if font.getlength(line_to_check) <= line_length:
+            if measure(line_to_check) <= line_length:
                 lines[-1] = line_to_check
             else:
                 lines.append(word)

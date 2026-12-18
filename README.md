@@ -136,12 +136,16 @@ bounding boxes after rendering.
 | `relative_to` | -         | `[id, anchor]`: place the element at the given anchor of another element.   |
 | `anchor`      | -         | Which point of this element lands on `position`. One of `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
 | `opacity`     | `100`     | Opacity percentage applied to the whole element.                            |
-| `rotation`    | `0`       | Rotation of the whole element around its center, in degrees. Ignored by `regular-polygon`, whose `rotation` is part of its geometry. |
+| `rotation`    | `0`       | Rotation of the whole element around its center, in degrees. Supported by every element type. |
 | `blur`        | `0`       | Gaussian blur radius applied to the whole element.                          |
 | `shadow`      | -         | Drop shadow: `{offset: [x, y], blur, color}`.                               |
 
 Without `anchor`, the position is the element's top-left corner.
 Without `relative_to`, the position is relative to the canvas top-left corner.
+
+`opacity`, `rotation`, `blur` and `shadow` decorate the element without
+changing its geometry: the element stays anchored to its position, and its
+bounding box (used by `relative_to`) is unaffected.
 
 Coordinates accept percentages: `"50%"` resolves to half the canvas width for
 the horizontal axis and half the canvas height for the vertical axis.
@@ -164,7 +168,7 @@ string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or a named color: `black`,
 | `font_variant` | -          | Named variation of a variable font, e.g. `Bold`.        |
 | `width`        | -          | Width limit in pixels.                                  |
 | `overflow`     | `wrap`     | `wrap` breaks lines at `width`; `fit` scales the font down so the text fits; `crop` cuts the text off at `width`; `overflow` lets the text extend beyond it. `true`/`1`/`yes` are aliases for `overflow`, `false`/`0`/`no` are aliases for `crop`. |
-| `letter_spacing` | `0`      | Extra spacing between characters, in pixels.            |
+| `letter_spacing` | `0`      | Extra spacing between characters, in pixels. `wrap` accounts for it when measuring lines. |
 | `align`        | `left`     | `left`, `center` or `right`.                            |
 | `line_spacing` | `4`        | Extra spacing between lines, in pixels.                 |
 | `color`        | `black`    | Text color.                                             |
@@ -226,7 +230,7 @@ and `gradient` (`{from, to, type: linear|radial, angle}`, angle in degrees,
 | `ellipse`   | `size`         | -                                                        |
 | `line`      | `end`          | See Line.                                                |
 | `polygon`   | `points`       | List of `[x, y]` vertices.                               |
-| `regular-polygon` | `radius`, `sides` | Optional `rotation` in degrees.              |
+| `regular-polygon` | `radius`, `sides` | -                                            |
 
 ## DeckSmith
 

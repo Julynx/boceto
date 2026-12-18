@@ -1,11 +1,11 @@
 {
   "width": 460,
-  "height": 300,
+  "height": 320,
   "background_color": "#222222",
   "elements": [
     {
       "type": "text",
-      "text": "wrap wraps at width limit",
+      "text": "wrap wraps this long text at the width limit",
       "color": "white",
       "font_size": 18,
       "overflow": "wrap",
@@ -18,52 +18,52 @@
     },
     {
       "type": "text",
-      "text": "fit shrinks to the limit",
+      "text": "fit shrinks this long text to the width limit",
       "color": "white",
       "font_size": 18,
       "overflow": "fit",
       "position": [
         20,
-        90
+        110
       ],
       "id": "fit",
       "width": 200
     },
     {
       "type": "text",
-      "text": "crop cuts at width limit",
+      "text": "crop cuts this long text at the width limit",
       "color": "white",
       "font_size": 18,
       "overflow": "crop",
       "position": [
         20,
-        140
+        180
       ],
       "id": "crop",
       "width": 200
     },
     {
       "type": "text",
-      "text": "overflow goes beyond width limit",
+      "text": "overflow goes far beyond the width limit unchecked",
       "color": "white",
       "font_size": 18,
       "overflow": "overflow",
       "position": [
         20,
-        190
+        240
       ],
       "id": "overflow",
       "width": 200
     },
     {
       "type": "text",
-      "text": "true alias means overflow",
+      "text": "the true alias means overflow too",
       "color": "white",
       "font_size": 18,
       "overflow": true,
       "position": [
         20,
-        240
+        290
       ],
       "id": "alias",
       "width": 200

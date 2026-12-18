@@ -2,9 +2,12 @@
 Element-level visual effects shared by all renderers.
 
 Effects are applied to the transparent layer an element was drawn on, after the
-element geometry is known: blur, drop shadow, rotation and opacity. When no
-effect is requested the layer is composited unchanged, so specs without
-effects render exactly as before.
+element geometry is known: rotation, blur, drop shadow and opacity. The effects
+decorate the element without ever moving it: the element content stays anchored
+to its bounding box, and the returned bounding box is the element geometry,
+whatever the shadow offset, blur radius or rotation angle are. When no effect is
+requested the layer is composited unchanged, so specs without effects render
+exactly as before.
 """
 
 import math
@@ -15,6 +18,9 @@ from PIL import Image, ImageFilter
 BLUR_MARGIN_FACTOR = 3
 
 EFFECT_KEYS = ("blur", "shadow", "rotation", "opacity")
+
+# Content position of the element box inside the processed region.
+ContentBox = tuple[int, int, int, int]
 
 
 def has_element_effects(element: dict[str, Any]) -> bool:
@@ -33,9 +39,11 @@ def apply_effects(
     """
     Applies the element's effects to its layer and returns the result.
 
-    The layer is cropped to the element bounding box plus margins, processed,
-    and returned together with the position where it must be pasted back onto
-    the card and the final bounding box of the element.
+    The layer is cropped around the element bounding box with a symmetric
+    margin large enough to hold every effect, processed, and returned together
+    with the position where it must be pasted back onto the card and the
+    element bounding box. The margin may extend past the card edges; crop pads
+    those areas with transparency.
 
     Args:
         layer (Image.Image): Transparent card-sized layer holding the element.
@@ -43,7 +51,8 @@ def apply_effects(
         bbox (Tuple[int, int, int, int]): Element bounding box on the layer.
 
     Returns:
-        Tuple of (region image, paste position, final bounding box).
+        Tuple of (region image, paste position, element bounding box). The
+        region may be empty when the element lies entirely outside the card.
     """
     blur = float(element.get("blur") or 0)
     shadow = element.get("shadow") or {}
@@ -55,42 +64,40 @@ def apply_effects(
 
     margin = _compute_margin(blur, shadow_blur, offset)
 
-    crop_box = _clamp_box(
-        (
-            bbox[0] - margin,
-            bbox[1] - margin,
-            bbox[2] + margin,
-            bbox[3] + margin,
-        ),
-        layer.size,
+    # The margin is symmetric around the element, so the element content sits
+    # centered in the region and no effect displaces it.
+    crop_box = (
+        bbox[0] - margin,
+        bbox[1] - margin,
+        bbox[2] + margin,
+        bbox[3] + margin,
     )
     region = layer.crop(crop_box)
-    region_origin = (crop_box[0], crop_box[1])
-    content_origin = (bbox[0] - crop_box[0], bbox[1] - crop_box[1])
+    content_box: ContentBox = (
+        margin,
+        margin,
+        margin + bbox[2] - bbox[0],
+        margin + bbox[3] - bbox[1],
+    )
+
+    if rotation:
+        region, content_box = _apply_rotation(region, content_box, rotation)
 
     if blur:
         region = region.filter(ImageFilter.GaussianBlur(blur))
 
-    if shadow.get("offset") or shadow.get("blur"):
-        region, content_origin = _apply_shadow(region, element, content_origin)
-
-    if rotation:
-        region, content_origin = _apply_rotation(region, content_origin, rotation)
+    if offset[0] or offset[1] or shadow_blur:
+        region, content_box = _apply_shadow(region, content_box, offset, shadow)
 
     if opacity < 100:
         region = _apply_opacity(region, opacity)
 
     paste_pos = (
-        region_origin[0] - content_origin[0],
-        region_origin[1] - content_origin[1],
+        round(bbox[0] - content_box[0]),
+        round(bbox[1] - content_box[1]),
     )
-    final_bbox = (
-        paste_pos[0] + content_origin[0],
-        paste_pos[1] + content_origin[1],
-        paste_pos[0] + content_origin[0] + region.width,
-        paste_pos[1] + content_origin[1] + region.height,
-    )
-    return region, paste_pos, final_bbox
+    region, paste_pos = _clip_to_card(region, paste_pos, layer.size)
+    return region, paste_pos, bbox
 
 
 def _compute_margin(blur: float, shadow_blur: float, offset: tuple[int, int]) -> int:
@@ -100,63 +107,73 @@ def _compute_margin(blur: float, shadow_blur: float, offset: tuple[int, int]) ->
     return blur_margin + shadow_reach
 
 
-def _clamp_box(
-    box: tuple[int, int, int, int], size: tuple[int, int]
-) -> tuple[int, int, int, int]:
-    """Clamps a box to the layer bounds."""
-    return (
-        max(0, box[0]),
-        max(0, box[1]),
-        min(size[0], box[2]),
-        min(size[1], box[3]),
-    )
+def _apply_rotation(
+    region: Image.Image,
+    content_box: ContentBox,
+    rotation: float,
+) -> tuple[Image.Image, ContentBox]:
+    """
+    Rotates the region around the element center, expanding the canvas.
+
+    Rotation runs while the element content is still centered in the region,
+    so the rotated content center lands on the expanded region center.
+    """
+    rotated = region.rotate(rotation, expand=True, resample=Image.BICUBIC)
+    width = content_box[2] - content_box[0]
+    height = content_box[3] - content_box[1]
+    left = round((rotated.width - width) / 2)
+    top = round((rotated.height - height) / 2)
+    return rotated, (left, top, left + width, top + height)
 
 
 def _apply_shadow(
     region: Image.Image,
-    element: dict[str, Any],
-    content_origin: tuple[int, int],
-) -> tuple[Image.Image, tuple[int, int]]:
-    """Adds a drop shadow under the region content."""
-    shadow = element["shadow"]
-    offset = tuple(int(value) for value in (shadow.get("offset") or (0, 0)))
-    shadow_blur = float(shadow.get("blur") or 0)
+    content_box: ContentBox,
+    offset: tuple[int, int],
+    shadow: dict[str, Any],
+) -> tuple[Image.Image, ContentBox]:
+    """
+    Composites a drop shadow as its own layer under the region content.
+
+    The shadow is built from the content silhouette, shifted by the offset and
+    blurred on an independent canvas, so it never alters the content position.
+
+    Args:
+        region (Image.Image): Region holding the (possibly rotated and blurred)
+            element content.
+        content_box (ContentBox): Content bounding box inside the region.
+        offset (Tuple[int, int]): Shadow offset in pixels.
+        shadow (Dict[str, Any]): Shadow specification.
+
+    Returns:
+        Tuple of (region image with the shadow composited under the content,
+        shifted content bounding box).
+    """
     shadow_color = tuple(shadow.get("color") or (0, 0, 0, 255))
+    shadow_blur = float(shadow.get("blur") or 0)
 
     expanded_size = (region.width + abs(offset[0]), region.height + abs(offset[1]))
-    expanded = Image.new("RGBA", expanded_size, (0, 0, 0, 0))
+    content_offset = (max(0, -offset[0]), max(0, -offset[1]))
+    shadow_offset = (max(0, offset[0]), max(0, offset[1]))
 
-    content_pos = (max(0, -offset[0]), max(0, -offset[1]))
-    shadow_pos = (max(0, offset[0]), max(0, offset[1]))
-
+    silhouette = Image.new("RGBA", region.size, (*shadow_color[:3], 255))
     alpha = region.split()[3]
-    shadow_layer = Image.new("RGBA", region.size, shadow_color)
-    shadow_layer.putalpha(alpha)
+    if len(shadow_color) > 3 and shadow_color[3] < 255:
+        color_alpha = shadow_color[3]
+        alpha = alpha.point(lambda value: value * color_alpha // 255)
+    silhouette.putalpha(alpha)
     if shadow_blur:
-        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(shadow_blur))
+        silhouette = silhouette.filter(ImageFilter.GaussianBlur(shadow_blur))
 
-    expanded.paste(shadow_layer, shadow_pos, shadow_layer)
-    expanded.paste(region, content_pos, region)
-    return expanded, (
-        content_origin[0] + content_pos[0],
-        content_origin[1] + content_pos[1],
-    )
+    shadow_canvas = Image.new("RGBA", expanded_size, (0, 0, 0, 0))
+    shadow_canvas.paste(silhouette, shadow_offset)
+    content_canvas = Image.new("RGBA", expanded_size, (0, 0, 0, 0))
+    content_canvas.paste(region, content_offset)
+    shadow_canvas.alpha_composite(content_canvas)
 
-
-def _apply_rotation(
-    region: Image.Image,
-    content_origin: tuple[int, int],
-    rotation: float,
-) -> tuple[Image.Image, tuple[int, int]]:
-    """Rotates the region around its center, expanding the canvas."""
-    rotated = region.rotate(rotation, expand=True, resample=Image.BICUBIC)
-    shift = (
-        (region.width - rotated.width) // 2,
-        (region.height - rotated.height) // 2,
-    )
-    return rotated, (
-        content_origin[0] + shift[0],
-        content_origin[1] + shift[1],
+    return shadow_canvas, tuple(
+        coordinate + shift
+        for coordinate, shift in zip(content_box, content_offset, strict=False)
     )
 
 
@@ -166,3 +183,22 @@ def _apply_opacity(region: Image.Image, opacity: float) -> Image.Image:
     alpha = alpha.point(lambda value: int(value * opacity / 100))
     region.putalpha(alpha)
     return region
+
+
+def _clip_to_card(
+    region: Image.Image, paste_pos: tuple[int, int], card_size: tuple[int, int]
+) -> tuple[Image.Image, tuple[int, int]]:
+    """Crops the region to the part that falls inside the card."""
+    left = max(0, paste_pos[0])
+    top = max(0, paste_pos[1])
+    right = min(card_size[0], paste_pos[0] + region.width)
+    bottom = min(card_size[1], paste_pos[1] + region.height)
+    if left >= right or top >= bottom:
+        return Image.new("RGBA", (0, 0)), (left, top)
+    box = (
+        left - paste_pos[0],
+        top - paste_pos[1],
+        right - paste_pos[0],
+        bottom - paste_pos[1],
+    )
+    return region.crop(box), (left, top)

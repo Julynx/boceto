@@ -86,7 +86,6 @@ SPECS_FOR_TYPE: dict[str, dict[str, Any]] = {
     "regular-polygon": {
         "*radius": "<?int>",
         "*sides": "<?int>",
-        "?*rotation": "<?float>",
     } | SHAPE_COLOR_KEYS,
     "rectangle": {
         "*size": ["<?float>"],

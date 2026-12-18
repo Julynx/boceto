@@ -3,12 +3,13 @@ Tests for the boceto feature set: colors, overflow modes, effects, line,
 gradients, percentage geometry, scaling and the CLI outputs.
 """
 
+import copy
 import json
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 
 import boceto
 from boceto.colors import parse_color
@@ -111,6 +112,198 @@ def test_overflow_modes_render():
     """Renders every overflow mode against its visual baseline."""
     output_path = render_spec("overflow_modes.json", "overflow_modes.png")
     assert_images_match(output_path, TEST_EXPECTED_PATH / "features_overflow_modes.png")
+
+
+def test_overflow_modes_limit_the_text_width():
+    """Wrap, fit and crop keep the text within the limit; overflow does not."""
+    result = CliRunner().invoke(
+        cli, [str(TEST_DATA_PATH / "features" / "overflow_modes.json"), "--info"]
+    )
+    assert result.exit_code == 0
+    boxes = json.loads(result.output)
+    for element_id in ("wrap", "fit", "crop"):
+        width = boxes[element_id][2] - boxes[element_id][0]
+        assert 0 < width <= 200, f"{element_id} width {width} escapes the limit"
+    for element_id in ("overflow", "alias"):
+        width = boxes[element_id][2] - boxes[element_id][0]
+        assert width > 200, f"{element_id} should overflow, width {width}"
+    wrap_height = boxes["wrap"][3] - boxes["wrap"][1]
+    fit_height = boxes["fit"][3] - boxes["fit"][1]
+    assert wrap_height > fit_height, "wrap should break into several lines"
+
+
+def test_effects_keep_element_position():
+    """Shadow, blur and rotation decorate the element without moving it."""
+    position = (100, 60)
+    effects_variants = (
+        {},
+        {"shadow": {"offset": [12, 8], "blur": 6}},
+        {"shadow": {"offset": [-10, -6], "blur": 2}},
+        {"blur": 5},
+        {"rotation": 30},
+    )
+    for effects in effects_variants:
+        spec = {
+            "width": 200,
+            "height": 120,
+            "background_color": "white",
+            "elements": [
+                {
+                    "type": "text",
+                    "text": "anchor",
+                    "color": "black",
+                    "font_path": "arial.ttf",
+                    "font_size": 20,
+                    "position": list(position),
+                    "anchor": "center",
+                    "id": "anchored",
+                }
+                | effects
+            ],
+        }
+        builder = boceto.CardBuilder(spec, base_path=TEST_DATA_PATH)
+        builder.render()
+        bbox = builder.element_positions["anchored"]
+        assert abs((bbox[0] + bbox[2]) / 2 - position[0]) <= 1, effects
+        assert abs((bbox[1] + bbox[3]) / 2 - position[1]) <= 1, effects
+
+
+def test_letter_spacing_keeps_anchor_position():
+    """letter_spacing widens the text but keeps its anchored position."""
+    base_element = {
+        "type": "text",
+        "text": "spaced",
+        "color": "black",
+        "font_path": "arial.ttf",
+        "font_size": 20,
+        "position": [100, 60],
+        "anchor": "center",
+        "id": "anchored",
+    }
+    boxes = {}
+    for name, element in (
+        ("base", base_element),
+        ("spaced", base_element | {"letter_spacing": 8}),
+    ):
+        builder = boceto.CardBuilder(
+            {"width": 200, "height": 120, "elements": [element]},
+            base_path=TEST_DATA_PATH,
+        )
+        builder.render()
+        boxes[name] = builder.element_positions["anchored"]
+    assert abs((boxes["spaced"][0] + boxes["spaced"][2]) / 2 - 100) <= 1
+    assert abs((boxes["spaced"][1] + boxes["spaced"][3]) / 2 - 60) <= 1
+    base_width = boxes["base"][2] - boxes["base"][0]
+    spaced_width = boxes["spaced"][2] - boxes["spaced"][0]
+    assert spaced_width > base_width, "letter_spacing should widen the text"
+
+
+def test_letter_spacing_wraps_within_the_limit():
+    """Wrap measures letter-spaced text with its spacing included."""
+    spec = {
+        "width": 400,
+        "height": 200,
+        "background_color": "white",
+        "elements": [
+            {
+                "type": "text",
+                "text": "letter spacing makes wrap measurements wrong",
+                "font_path": "arial.ttf",
+                "font_size": 18,
+                "overflow": "wrap",
+                "width": 170,
+                "position": [10, 10],
+                "letter_spacing": 4,
+                "id": "wrapped",
+            }
+        ],
+    }
+    builder = boceto.CardBuilder(copy.deepcopy(spec), base_path=TEST_DATA_PATH)
+    builder.render()
+    bbox = builder.element_positions["wrapped"]
+    assert bbox[2] - bbox[0] <= 170
+
+
+def test_render_card_does_not_mutate_the_spec():
+    """Rendering a card leaves the caller's spec dictionary untouched."""
+    spec = {
+        "width": 100,
+        "height": 100,
+        "background_color": "white",
+        "elements": [
+            {
+                "type": "text",
+                "text": "hi",
+                "color": "red",
+                "font_size": 14,
+                "position": [10, 10],
+            }
+        ],
+    }
+    boceto.render_card(copy.deepcopy(spec))
+    assert spec == {
+        "width": 100,
+        "height": 100,
+        "background_color": "white",
+        "elements": [
+            {
+                "type": "text",
+                "text": "hi",
+                "color": "red",
+                "font_size": 14,
+                "position": [10, 10],
+            }
+        ],
+    }
+
+
+def test_image_filters_work_on_non_filterable_modes(tmp_path):
+    """Applies filters to palette, bilevel and integer images without a mode error."""
+    for mode in ("P", "1", "I"):
+        image_path = tmp_path / f"image_{mode}.tif"
+        source = Image.new("RGB", (20, 20), "red")
+        ImageDraw.Draw(source).rectangle((0, 0, 9, 19), fill="blue")
+        source.convert(mode).save(image_path)
+        spec = {
+            "width": 40,
+            "height": 40,
+            "elements": [
+                {
+                    "type": "image",
+                    "path": str(image_path),
+                    "position": [10, 10],
+                    "filters": {"blur": 2, "saturate": 0.5},
+                }
+            ],
+        }
+        card = boceto.render_card(spec)
+        assert isinstance(card, Image.Image)
+
+
+def test_regular_polygon_supports_top_level_rotation():
+    """Top-level rotation rotates a regular polygon like any other element."""
+    for rotation in (0, 90):
+        spec = {
+            "width": 100,
+            "height": 100,
+            "elements": [
+                {
+                    "type": "regular-polygon",
+                    "position": [20, 20],
+                    "radius": 30,
+                    "sides": 3,
+                    "color": "red",
+                    "rotation": rotation,
+                }
+            ],
+        }
+        card = boceto.render_card(spec)
+        if rotation:
+            rotated_card = card
+        else:
+            straight_card = card
+    difference = ImageChops.difference(straight_card, rotated_card).convert("L")
+    assert difference.getbbox() is not None, "rotation should alter the polygon"
 
 
 def test_all_features_render():

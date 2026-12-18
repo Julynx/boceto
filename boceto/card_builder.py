@@ -4,6 +4,7 @@ which is used to create card images based on a YAML specification.
 """
 
 import traceback
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -39,8 +40,11 @@ class CardBuilder:
                 relative file paths of fonts and images.
             scale (float): Uniform scale factor applied to the canvas,
                 element geometry and font sizes.
+
+            The spec is deep-copied, so the caller's dictionary is never
+            modified, and the same spec dictionary can be rendered repeatedly.
         """
-        self.spec = scale_card(spec, scale)
+        self.spec = scale_card(deepcopy(spec), scale)
         self.base_path = base_path
         width = self.spec.get("width", 250)
         height = self.spec.get("height", 350)
