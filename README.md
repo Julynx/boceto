@@ -1,5 +1,7 @@
 # boceto
 
+[[PYPI]](pypi.org/project/boceto/) | [[SKILL]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/SKILL.md) | [[LICENSE]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/LICENSE)
+
 ![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
 
 A command-line tool to render a single card image from a YAML or JSON specification.
