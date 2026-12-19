@@ -64,7 +64,8 @@ class ShapeRenderer:
         absolute_pos = calculate_pos_func(element)
 
         if "color" in element:
-            element["fill"] = tuple(element["color"])
+            color = element["color"]
+            element["fill"] = color if isinstance(color, dict) else tuple(color)
         if "outline_color" in element:
             element["outline_color"] = tuple(element["outline_color"])
 
@@ -75,8 +76,10 @@ class ShapeRenderer:
         layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
         layer_draw = ImageDraw.Draw(layer, "RGBA")
 
-        if "gradient" in element:
-            self._draw_gradient(layer, element, absolute_pos, size, draw_func)
+        if isinstance(element.get("fill"), dict):
+            self._draw_gradient(
+                layer, element, absolute_pos, size, draw_func, element["fill"]
+            )
         else:
             draw_func(layer_draw, absolute_pos, element)
 
@@ -106,15 +109,15 @@ class ShapeRenderer:
         absolute_pos: tuple[int, int],
         size: tuple[int, int],
         draw_func,
+        paint: dict[str, Any],
     ):
-        """Draws the shape filled with a gradient through a shape mask."""
-        gradient = element["gradient"]
+        """Draws the shape filled with a gradient paint through a shape mask."""
         gradient_image = build_gradient(
             (int(size[0]), int(size[1])),
-            tuple(gradient["from"]),
-            tuple(gradient["to"]),
-            gradient.get("type", "linear"),
-            gradient.get("angle", 0),
+            tuple(paint["from"]),
+            tuple(paint["to"]),
+            paint["gradient"],
+            paint.get("angle", 0),
         )
         mask = Image.new("L", layer.size, 0)
         mask_draw = ImageDraw.Draw(mask)
@@ -128,7 +131,8 @@ class ShapeRenderer:
                 absolute_pos[1] + size[1],
             )
         )
-        layer.paste(gradient_image, absolute_pos, mask)
+        gradient_image.putalpha(mask)
+        layer.alpha_composite(gradient_image, dest=absolute_pos)
         if element.get("outline_color") is not None:
             layer_draw = ImageDraw.Draw(layer, "RGBA")
             draw_func(layer_draw, absolute_pos, element | {"fill": None})
@@ -193,25 +197,28 @@ class ShapeRenderer:
         store_pos_func,
     ) -> Image.Image:
         assert element.pop("type") == "line", "Element type must be 'line'"
-        if "anchor" in element:
-            raise ValueError(
-                "line does not support anchor; use relative_to to place it"
-            )
         thickness = element.get("thickness", DEFAULT_OUTLINE_WIDTH)
         if "color" in element:
-            element["fill"] = tuple(element["color"])
+            color = element["color"]
+            element["fill"] = color if isinstance(color, dict) else tuple(color)
 
         geometry = calculate_pos_func(element)
+        if "anchor" in element:
+            geometry = _apply_line_anchor(geometry, element.pop("anchor"))
         start = (int(geometry[0]), int(geometry[1]))
         end = (int(geometry[2]), int(geometry[3]))
 
         layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
-        layer_draw = ImageDraw.Draw(layer, "RGBA")
-        layer_draw.line(
-            (start[0], start[1], end[0], end[1]),
-            fill=element.get("fill"),
-            width=thickness,
-        )
+        fill = element.get("fill")
+        if isinstance(fill, dict):
+            _draw_gradient_line(layer, start, end, thickness, fill)
+        else:
+            layer_draw = ImageDraw.Draw(layer, "RGBA")
+            layer_draw.line(
+                (start[0], start[1], end[0], end[1]),
+                fill=fill,
+                width=thickness,
+            )
 
         bbox = _line_bbox(start, end, thickness)
 
@@ -321,6 +328,57 @@ class ShapeRenderer:
         return self._draw_shape_generic(
             card, element, draw, lambda _: size, calculate_pos_func, store_pos_func
         )
+
+
+def _apply_line_anchor(
+    geometry: tuple[int, int, int, int], anchor: str
+) -> tuple[int, int, int, int]:
+    """
+    Shifts the line so the chosen anchor point of its bounding box lands on
+    the first corner `(position[0], position[1])`. The second corner keeps its
+    offset from the first.
+    """
+    min_horizontal, max_horizontal = sorted((geometry[0], geometry[2]))
+    min_vertical, max_vertical = sorted((geometry[1], geometry[3]))
+    anchor_point = apply_anchor(
+        (min_horizontal, min_vertical, max_horizontal, max_vertical), anchor
+    )
+    delta = (geometry[0] - anchor_point[0], geometry[1] - anchor_point[1])
+    return (
+        geometry[0] + delta[0],
+        geometry[1] + delta[1],
+        geometry[2] + delta[0],
+        geometry[3] + delta[1],
+    )
+
+
+def _draw_gradient_line(
+    layer: Image.Image,
+    start: tuple[int, int],
+    end: tuple[int, int],
+    thickness: int,
+    paint: dict[str, Any],
+):
+    """Draws the line filled with a gradient paint through a line mask."""
+    mask = Image.new("L", layer.size, 0)
+    mask_draw = ImageDraw.Draw(mask)
+    mask_draw.line(
+        (start[0], start[1], end[0], end[1]),
+        fill=255,
+        width=thickness,
+    )
+    bbox = mask.getbbox()
+    if bbox is None:
+        return
+    gradient_image = build_gradient(
+        (bbox[2] - bbox[0], bbox[3] - bbox[1]),
+        tuple(paint["from"]),
+        tuple(paint["to"]),
+        paint["gradient"],
+        paint.get("angle", 0),
+    )
+    gradient_image.putalpha(mask.crop(bbox))
+    layer.alpha_composite(gradient_image, dest=(bbox[0], bbox[1]))
 
 
 def _line_bbox(

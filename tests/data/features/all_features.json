@@ -9,7 +9,8 @@
         300,
         "100%"
       ],
-      "gradient": {
+      "color": {
+        "gradient": "linear",
         "from": "#1c263a",
         "to": "#2f4468"
       },
@@ -130,10 +131,10 @@
         600,
         90
       ],
-      "gradient": {
+      "color": {
+        "gradient": "radial",
         "from": "#ff6666",
-        "to": "#6666ff",
-        "type": "radial"
+        "to": "#6666ff"
       },
       "id": "ball"
     },

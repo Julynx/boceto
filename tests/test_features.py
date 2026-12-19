@@ -5,6 +5,7 @@ gradients, percentage geometry, scaling and the CLI outputs.
 
 import copy
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -255,6 +256,153 @@ def test_render_card_does_not_mutate_the_spec():
             }
         ],
     }
+
+
+def test_gradient_paint_renders():
+    """Gradient paints fill shapes, lines and text."""
+    card = boceto.render_card(
+        {
+            "width": 120,
+            "height": 120,
+            "background_color": "white",
+            "elements": [
+                {
+                    "type": "rectangle",
+                    "size": [100, 100],
+                    "position": [10, 10],
+                    "color": {
+                        "gradient": "linear",
+                        "from": "#ff0000",
+                        "to": "#0000ff",
+                    },
+                }
+            ],
+        }
+    )
+    top = card.getpixel((60, 15))
+    bottom = card.getpixel((60, 105))
+    assert top[0] >= 240, top
+    assert bottom[2] >= 240, bottom
+
+
+def test_gradient_text_and_line_render():
+    """Gradient paint fills text and line elements."""
+    from PIL import ImageChops
+
+    def render(with_gradient: bool) -> Image.Image:
+        color = (
+            {"gradient": "linear", "from": "#ff0000", "to": "#0000ff"}
+            if with_gradient
+            else "#ff0000"
+        )
+        return boceto.render_card(
+            {
+                "width": 220,
+                "height": 120,
+                "background_color": "white",
+                "elements": [
+                    {
+                        "type": "text",
+                        "text": "Gradient",
+                        "font_path": "arial.ttf",
+                        "font_size": 24,
+                        "color": color,
+                        "position": [10, 10],
+                    },
+                    {
+                        "type": "line",
+                        "position": [10, 90, 200, 90],
+                        "thickness": 6,
+                        "color": color,
+                    },
+                ],
+            },
+            base_path=TEST_DATA_PATH,
+        )
+
+    gradient_card = render(True)
+    solid_card = render(False)
+    difference = ImageChops.difference(gradient_card, solid_card).convert("L")
+    assert difference.getbbox() is not None, "gradient should alter text and line"
+
+
+def test_legacy_gradient_key_is_rejected():
+    """The removed top-level gradient property fails with a migration hint."""
+    spec = {
+        "width": 50,
+        "height": 50,
+        "elements": [
+            {
+                "type": "rectangle",
+                "size": [10, 10],
+                "gradient": {"from": "#fff", "to": "#000"},
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="no longer supported"):
+        boceto.render_card(spec)
+
+
+def test_line_anchor_positions_the_bounding_box():
+    """anchor shifts the line so its bounding-box point lands on position."""
+    spec = {
+        "width": 200,
+        "height": 200,
+        "elements": [
+            {
+                "type": "line",
+                "position": [100, 100, 160, 140],
+                "thickness": 2,
+                "color": "black",
+                "anchor": "center",
+                "id": "line",
+            }
+        ],
+    }
+    builder = boceto.CardBuilder(copy.deepcopy(spec))
+    builder.render()
+    bbox = builder.element_positions["line"]
+    assert abs((bbox[0] + bbox[2]) / 2 - 100) <= 1
+    assert abs((bbox[1] + bbox[3]) / 2 - 100) <= 1
+
+
+def test_malformed_values_raise_validation_errors():
+    """Malformed geometry and colors surface as jval validation errors."""
+    cases = [
+        (
+            {"type": "rectangle", "size": [10, 10], "shadow": {"offset": 5}},
+            "Validation error at 'shadow.offset': expected a list",
+        ),
+        (
+            {"type": "rectangle", "size": [10, 10], "shadow": 5},
+            "Validation error at 'shadow': expected a dict",
+        ),
+        (
+            {"type": "rectangle", "size": [10, 10], "shadow": {"offset": [10]}},
+            "Validation error at 'shadow.offset': expected 2 values",
+        ),
+        (
+            {"type": "rectangle", "size": 5},
+            "Validation error at 'size': expected a list",
+        ),
+        (
+            {"type": "polygon", "points": [1, 2]},
+            "Validation error at 'points[0]': expected a list",
+        ),
+        (
+            {"type": "line", "position": [1, 2, 3]},
+            "Validation error at 'position': expected 4 values",
+        ),
+        (
+            {"type": "rectangle", "size": [10, 10], "shadow": {"offset": "10"}},
+            "Validation error at 'shadow.offset': expected a list",
+        ),
+    ]
+    for element, expected in cases:
+        with pytest.raises(ValueError, match=re.escape(expected)):
+            boceto.render_card(
+                {"width": 100, "height": 100, "elements": [element]}
+            )
 
 
 def test_image_filters_work_on_non_filterable_modes(tmp_path):

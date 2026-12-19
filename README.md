@@ -158,6 +158,19 @@ string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or a named color: `black`,
 `purple`, `pink`, `brown`, `gray`/`grey`, `lightgray`/`lightgrey`,
 `darkgray`/`darkgrey`, `transparent`.
 
+The fill `color` of any element can also be a gradient object:
+
+```yaml
+color:
+  gradient: linear   # or radial
+  from: "#ff0000"    # color at the gradient start
+  to: "#0000ff"      # color at the gradient end
+  angle: 45          # optional, linear only, in degrees, 0 = top-to-bottom
+```
+
+Radial gradients radiate from the element center outwards. `stroke_color`,
+`outline_color` and `shadow.color` only accept plain colors.
+
 ### Text
 
 | Key            | Default    | Description                                             |
@@ -171,7 +184,7 @@ string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or a named color: `black`,
 | `letter_spacing` | `0`      | Extra spacing between characters, in pixels. `wrap` accounts for it when measuring lines. |
 | `align`        | `left`     | `left`, `center` or `right`.                            |
 | `line_spacing` | `4`        | Extra spacing between lines, in pixels.                 |
-| `color`        | `black`    | Text color.                                             |
+| `color`        | `black`    | Text color, plain or gradient.                          |
 | `stroke_width` | `0`        | Outline width around glyphs, in pixels.                 |
 | `stroke_color` | -          | Outline color.                                          |
 
@@ -215,13 +228,14 @@ The line is drawn diagonally inside the rectangle given by `position`:
 | `color`     | No       | Line color.                                                     |
 
 With `relative_to`, the whole rectangle moves as a block: the coordinates
-become offsets from the resolved anchor point. `anchor` is not supported.
+become offsets from the resolved anchor point. `anchor` works like for other
+elements: the selected anchor point of the line's bounding box lands on
+`(position[0], position[1])`.
 
 ### Shapes
 
-Shapes support `color`, `outline_color`, `outline_width` (default width `1`)
-and `gradient` (`{from, to, type: linear|radial, angle}`, angle in degrees,
-0 = top-to-bottom).
+Shapes support `color` (plain or gradient), `outline_color` and
+`outline_width` (default width `1`).
 
 | Key         | Required       | Description                                              |
 | ----------- | -------------- | -------------------------------------------------------- |

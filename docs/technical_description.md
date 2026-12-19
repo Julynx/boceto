@@ -168,7 +168,7 @@ Three public pieces:
 | `CARD_SPEC`        | Schema of the card root (width, height, background, elements). |
 | `SPECS_FOR_TYPE`   | Schema per element type; merged with `ELEMENT_SPEC`.      |
 | `validate_card`    | Validates the root and every element, raising on failure.  |
-| `transform_card`   | Normalizes colors, resolves percentages, normalizes aliases and casts text values before validation. |
+| `transform_card`   | Normalizes colors and gradient paints, resolves percentages, normalizes aliases and casts text values before validation. Values with an unexpected shape are left untouched so validation reports them as jval errors. |
 | `scale_card`       | Scales every geometric value by a uniform factor.          |
 
 Schemas are expressed in the `jval` mini-language: `*` marks required keys,
@@ -176,7 +176,12 @@ Schemas are expressed in the `jval` mini-language: `*` marks required keys,
 jval specs are single-typed, anything richer is normalized into that form
 before validation: colors become `[r, g, b, a]` lists (via `colors.py`),
 percentage strings become pixels, `overflow` aliases become mode names, and a
-string `font_path` becomes a one-element fallback list.
+string `font_path` becomes a one-element fallback list. A gradient fill
+`color` is a dict and cannot fit the single-typed element schemas, so
+`validate_element` validates it against `GRADIENT_SPEC` with a `color`
+context and keeps it as a normalized dict for the renderers. Pair lengths
+(`position`, `size`, `shadow.offset`, `points`) are checked explicitly,
+because jval validates item types but not list lengths.
 
 ### 4.5 `colors.py`
 
@@ -214,9 +219,12 @@ layer rotation.
 ### 4.5.2 `gradients.py`
 
 `build_gradient(size, from_color, to_color, type, angle)` produces linear
-(angle 0 = top-to-bottom) and radial (center outward) gradient images.
-`ShapeRenderer._draw_gradient` rasterizes the shape into a mask and pastes
-the gradient through it, then draws the outline on top.
+and radial gradient images. Linear gradients place each pixel at its
+projection onto the gradient direction (angle 0 = top-to-bottom, positive
+angles rotate the direction counter-clockwise), normalized to the shape
+extent. Radial gradients radiate from the center outwards. Gradients are
+used as fill colors: renderers rasterize the element into a mask and
+composite the gradient through it, then draw strokes or outlines on top.
 
 ### 4.5.3 `schema.py`
 
@@ -238,17 +246,21 @@ order within one layer.
   offset from the measured bounding box, draws with `align`, `line_spacing`,
   `letter_spacing` (per-character drawing), `stroke_width` and
   `stroke_color`, and stores the drawn bounding box under the element `id`.
+  A gradient `color` fills the text ink through a mask, with a solid stroke
+  drawn underneath when `stroke_color` is set.
 - `ImageRenderer.render` — resolves the path, applies `filters` (see 4.7),
   computes the anchor offset from the filtered image size, pastes with
   alpha mask when the source has transparency (palette images are converted
   to RGBA first), stores the bounding box.
 - `ShapeRenderer.render` — dispatches by element type to one draw method.
   All shapes share `_draw_shape_generic`: resolve size, position, anchor
-  offset and fill/outline colors, draw, store the bounding box. Shapes:
+  offset and fill/outline colors, draw, store the bounding box. A gradient
+  fill color is rasterized through a shape mask. Shapes:
   `rectangle` (rounded corners, per-corner control), `circle`, `ellipse`,
   `line` (`position` is `[x1, y1, x2, y2]`: the bounding rectangle the line
   crosses diagonally; `thickness`, `color`; `relative_to` moves the whole
-  rectangle; `anchor` is not supported), `polygon` (arbitrary vertices),
+  rectangle; `anchor` places the selected point of the line's bounding box
+  on `(position[0], position[1])`), `polygon` (arbitrary vertices),
   `regular-polygon` (radius, sides).
 
 ### 4.7 `image_ops.py`

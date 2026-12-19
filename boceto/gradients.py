@@ -10,8 +10,6 @@ import math
 
 from PIL import Image
 
-COLOR_STOPS = 256
-
 
 def build_gradient(
     size: tuple[int, int],
@@ -48,23 +46,34 @@ def _build_linear(
     to_color: tuple[int, int, int, int],
     angle: float,
 ) -> Image.Image:
-    """Builds a linear gradient by interpolating one column and rotating it."""
-    strip = Image.new("RGBA", (1, COLOR_STOPS))
-    pixels = [
-        _interpolate(from_color, to_color, stop / (COLOR_STOPS - 1))
-        for stop in range(COLOR_STOPS)
-    ]
-    strip.putdata(pixels)
+    """
+    Builds a linear gradient along the gradient direction.
 
-    diagonal = math.ceil(math.hypot(*size))
-    rotated = strip.rotate(-angle, expand=True, resample=Image.BICUBIC)
-
-    scale = max(1, math.ceil(diagonal / max(1, rotated.height)))
-    rotated = rotated.resize((rotated.width * scale, rotated.height * scale))
-
-    left = (rotated.width - size[0]) // 2
-    top = (rotated.height - size[1]) // 2
-    return rotated.crop((left, top, left + size[0], top + size[1]))
+    Angle 0 fills top-to-bottom; positive angles rotate the direction
+    counter-clockwise. Each pixel is placed at the projection of its position
+    onto the direction, normalized to the shape extent, so the from color
+    covers the starting edge and the to color the opposite edge.
+    """
+    width, height = size
+    angle_rad = math.radians(angle)
+    direction = (math.sin(angle_rad), math.cos(angle_rad))
+    corners = [(0, 0), (width, 0), (width, height), (0, height)]
+    projections = [x * direction[0] + y * direction[1] for x, y in corners]
+    start = min(projections)
+    extent = max(projections) - start or 1
+    image = Image.new("RGBA", size)
+    image.putdata(
+        [
+            _interpolate(
+                from_color,
+                to_color,
+                ((x * direction[0] + y * direction[1]) - start) / extent,
+            )
+            for y in range(height)
+            for x in range(width)
+        ]
+    )
+    return image
 
 
 def _build_radial(

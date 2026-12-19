@@ -1,10 +1,10 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 
 [[package]]
 name = "boceto"
-version = "0.1.2"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -23,7 +23,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.0" },
-    { name = "jval", specifier = "==1.0.6" },
+    { name = "jval", specifier = ">=1.0.8" },
     { name = "pillow", specifier = ">=11.3.0" },
     { name = "platformdirs", specifier = ">=4.5.1" },
     { name = "ruamel-yaml", specifier = ">=0.19.1" },
@@ -64,11 +64,11 @@ wheels = [
 
 [[package]]
 name = "jval"
-version = "1.0.6"
+version = "1.0.8"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a2/3e/803fe45f40a630909bb7e5c6fbf46544d0c5b4a4d5c9f1adc4131453c884/jval-1.0.6.tar.gz", hash = "sha256:7b64f65ef683e9c64d2cc71dfb95f96a983b61c58eafa9bfe729ad10f7e375e4", size = 12857, upload-time = "2025-07-27T18:16:53.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/be/b7/e0e5122f12441b7c0bd5a790347950d1dc7dffe5ebb8b751f51ecae095d9/jval-1.0.8.tar.gz", hash = "sha256:b76b5b7811f87ebe0761e75776642ee7ac508cddc3788aa4756a3f463e1c934d", size = 13058, upload-time = "2026-12-19T22:14:05.823Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/73/0d73f957ab5c902e54c44ebb103f94e1445ac25be939efef34f9088945cd/jval-1.0.6-py3-none-any.whl", hash = "sha256:febd23951df52b56d1ea54595a7f92745576a26f214b83669c288b1a89d3b3e0", size = 14493, upload-time = "2025-07-27T18:16:51.816Z" },
+    { url = "https://files.pythonhosted.org/packages/43/fb/aaf0038c9550a9a06c6927a43c4908a57ed551a1c7066528ded4ad25f3f8/jval-1.0.8-py3-none-any.whl", hash = "sha256:402210fe7cb2da5922f4d041300ac336fa34f4b2c30f7862905fb295f10cf840", size = 14614, upload-time = "2026-12-19T22:14:04.77Z" },
 ]
 
 [[package]]

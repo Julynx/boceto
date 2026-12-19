@@ -79,6 +79,8 @@ def element_properties(spec: dict[str, Any]) -> dict[str, Any]:
     }
     for key, value_spec in spec.items():
         properties[key.removeprefix("?*").removeprefix("*")] = value_schema(value_spec)
+    if "color" in properties:
+        properties["color"] = paint_schema()
     return properties
 
 
@@ -153,6 +155,26 @@ def color_schema() -> dict[str, Any]:
                 "maxItems": 4,
             },
             {"type": "string"},
+        ]
+    }
+
+
+def paint_schema() -> dict[str, Any]:
+    """Schema for a fill color: a plain color or a gradient object."""
+    return {
+        "oneOf": [
+            color_schema(),
+            {
+                "type": "object",
+                "properties": {
+                    "gradient": {"enum": ["linear", "radial"]},
+                    "from": color_schema(),
+                    "to": color_schema(),
+                    "angle": {"type": "number"},
+                },
+                "required": ["gradient", "from", "to"],
+                "additionalProperties": False,
+            },
         ]
     }
 

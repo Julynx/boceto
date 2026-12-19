@@ -10,6 +10,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from boceto.effects import apply_effects, has_element_effects
+from boceto.gradients import build_gradient
 from boceto.utils import apply_anchor, get_wrapped_text
 
 DEFAULT_LINE_SPACING = 4
@@ -80,7 +81,7 @@ class TextRenderer:
         element["text"] = self._apply_overflow(element)
 
         if color := element.pop("color", (0, 0, 0)):
-            element["color"] = tuple(color)
+            element["color"] = color if isinstance(color, dict) else tuple(color)
         if stroke_color := element.pop("stroke_color", None):
             element["stroke_color"] = tuple(stroke_color)
 
@@ -234,13 +235,16 @@ class TextRenderer:
             position = tuple(map(operator.sub, position, anchor_point))
             element["position"] = position
 
-        if element.get("letter_spacing"):
+        paint = element.get("color")
+        if isinstance(paint, dict):
+            self._draw_gradient_text(layer, element)
+        elif element.get("letter_spacing"):
             self._draw_letter_spaced(draw, element)
         else:
             draw.text(
                 xy=position,
                 text=text,
-                fill=element.get("color"),
+                fill=paint,
                 font=font,
                 **draw_kwargs,
             )
@@ -257,6 +261,68 @@ class TextRenderer:
                 text_bbox[3],
             )
         return layer, text_bbox
+
+    def _draw_gradient_text(
+        self, layer: Image.Image, element: dict[str, Any]
+    ):
+        """
+        Fills the text with a gradient paint.
+
+        The text ink is drawn into a mask, a gradient is built over the ink
+        bounding box and composited through it. The stroke, when it has its
+        own color, is drawn solid underneath.
+        """
+        draw = ImageDraw.Draw(layer, "RGBA")
+        paint = element["color"]
+        stroke_width = element.get("stroke_width", 0)
+        stroke_color = element.get("stroke_color")
+        stroke_mask_width = 0 if stroke_color else stroke_width
+
+        fill_mask = Image.new("L", layer.size, 0)
+        mask_draw = ImageDraw.Draw(fill_mask)
+        if element.get("letter_spacing"):
+            self._draw_letter_spaced(
+                mask_draw, element, fill=255, stroke_width=stroke_mask_width
+            )
+        else:
+            mask_draw.text(
+                xy=element["position"],
+                text=element["text"],
+                fill=255,
+                font=element["font"],
+                spacing=element.get("line_spacing", DEFAULT_LINE_SPACING),
+                align=element.get("align", "left"),
+                stroke_width=stroke_mask_width,
+            )
+        ink_bbox = fill_mask.getbbox()
+        if ink_bbox is None:
+            return
+
+        if stroke_width and stroke_color:
+            if element.get("letter_spacing"):
+                self._draw_letter_spaced(draw, element, fill=stroke_color)
+            else:
+                draw.text(
+                    xy=element["position"],
+                    text=element["text"],
+                    fill=stroke_color,
+                    font=element["font"],
+                    spacing=element.get("line_spacing", DEFAULT_LINE_SPACING),
+                    align=element.get("align", "left"),
+                    stroke_width=stroke_width,
+                    stroke_fill=stroke_color,
+                )
+
+        size = (ink_bbox[2] - ink_bbox[0], ink_bbox[3] - ink_bbox[1])
+        gradient_image = build_gradient(
+            size,
+            tuple(paint["from"]),
+            tuple(paint["to"]),
+            paint["gradient"],
+            paint.get("angle", 0),
+        )
+        gradient_image.putalpha(fill_mask.crop(ink_bbox))
+        layer.alpha_composite(gradient_image, dest=(ink_bbox[0], ink_bbox[1]))
 
     def _get_draw_kwargs(self, element: dict[str, Any]) -> dict[str, Any]:
         """Collects the keyword arguments for ImageDraw.text."""
@@ -370,7 +436,13 @@ class TextRenderer:
             return 0
         return sum(font.getlength(char) for char in line) + spacing * (len(line) - 1)
 
-    def _draw_letter_spaced(self, draw: ImageDraw.ImageDraw, element: dict[str, Any]):
+    def _draw_letter_spaced(
+        self,
+        draw: ImageDraw.ImageDraw,
+        element: dict[str, Any],
+        fill: Any = None,
+        stroke_width: int | None = None,
+    ):
         """Draws text with extra spacing between characters."""
         font = element["font"]
         spacing = int(element.get("letter_spacing", 0))
@@ -380,6 +452,10 @@ class TextRenderer:
         block_width, _ = self._letter_spaced_size(element)
         ascent, descent = font.getmetrics()
         line_height = ascent + descent
+        if fill is None:
+            fill = element.get("color")
+        if stroke_width is None:
+            stroke_width = element.get("stroke_width", 0)
 
         for line in element["text"].split("\n"):
             line_width = self._letter_spaced_line_width(line, font, spacing)
@@ -391,9 +467,9 @@ class TextRenderer:
                 draw.text(
                     xy=(cursor, y),
                     text=char,
-                    fill=element.get("color"),
+                    fill=fill,
                     font=font,
-                    stroke_width=element.get("stroke_width", 0),
+                    stroke_width=stroke_width,
                     stroke_fill=element.get("stroke_color"),
                 )
                 cursor += font.getlength(char) + spacing
