@@ -5,7 +5,11 @@ description: Render a single card image (a card, badge, label, slide, or similar
 
 # boceto — agent guide
 
-Boceto is a command-line tool that composes a single card image from a declarative YAML or JSON specification: you describe text, images and shapes with positions, colors and effects, and it draws them onto one canvas. Use it when you need a generated card, badge, label, slide or similar image built from structured data instead of hand-editing pixels. Compared with generative image models, it is deterministic, cheap to run, and easy to iterate on: text renders exactly as written, with no spelling artifacts or drifting details between runs. Compared with rendering HTML+CSS in a browser and screenshotting it, it is faster and lighter, keeps the whole design in a single declarative file, avoids the awkward screenshot-and-crop step and the browser's attack surface, and skips the overhead that makes a rendering engine overkill for simple, non-interactive graphics.
+Boceto is a command-line tool that composes a single card image from a declarative YAML or JSON specification: you describe text, images and shapes with positions, colors and effects, and it draws them onto one canvas. Use it when you need a generated card, badge, label, slide or similar image built from structured data instead of hand-editing pixels.
+
+**Why not generative AI?** Generated images are nondeterministic and burn tokens or credits on every attempt, often get small details and spelling wrong, and are harder to edit than a spec file.
+
+**Why not HTML+CSS?** Rendering it requires a browser plus an awkward screenshot-and-crop step, and it is heavier, slower, more verbose (several files for one graphic), a larger attack surface, and overkill for simple, non-interactive graphics.
 
 ## Install
 
