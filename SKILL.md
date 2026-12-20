@@ -41,7 +41,7 @@ boceto card.yaml --format webp         # stdout format (png by default)
 | Key                | Required | Default     | Meaning                        |
 | ------------------ | -------- | ----------- | ------------------------------ |
 | `width`, `height`  | yes      | –           | Canvas size in pixels.         |
-| `background_color` | no       | transparent | Any color (see Colors).        |
+| `background_color` | no       | transparent | Any plain color (see Colors).  |
 | `elements`         | yes      | –           | List of elements, drawn in order (later elements on top). |
 
 ### Common element properties
@@ -51,14 +51,16 @@ boceto card.yaml --format webp         # stdout format (png by default)
 | `type`        | –        | `text`, `image`, `line`, `rectangle`, `circle`, `ellipse`, `polygon`, `regular-polygon`.                       |
 | `id`          | –        | Name other elements can anchor to.                                                                             |
 | `position`    | `[0, 0]` | Absolute `[x, y]`, or offset when `relative_to` is set. Coordinates accept percentages, e.g. `"50%"` (horizontal axis uses the canvas width, vertical the height). |
-| `relative_to` | –        | `[id, anchor]`: place this element at that anchor point of the referenced element.                             |
-| `anchor`      | –        | Which point of THIS element lands on `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
+| `relative_to` | canvas top-left | `[id, anchor]`: place this element at that anchor point of the referenced element.                      |
+| `anchor`      | `top-left` | Which point of THIS element lands on `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
 | `opacity`     | `100`    | Transparency percentage applied to the whole element.                                                          |
 | `rotation`    | `0`      | Rotation of the whole element around its center, in degrees, counter-clockwise. Supported by every element type. |
 | `blur`        | `0`      | Gaussian blur radius applied to the whole element.                                                             |
 | `shadow`      | –        | Drop shadow: `{offset: [x, y], blur, color}`.                                                                  |
 
-Without `anchor`, `position` is the element's top-left corner. Centered layouts typically use `anchor: top-center` or `anchor: center`.
+The triad of positioning: `position`, `anchor`, and `relative_to`. By default, `anchor` is `top-left`, and `relative_to` is the top-left corner of the canvas. **What this means:** `position` is a vector from the top-left corner of the image to the top-left corner of each element (y is downwards positive). `anchor` specifies which part of the element this position vector is attached to, while `relative_to` is the reference element and its anchor.
+
+Coordinates are in pixels. Fractional coordinates are rounded to the nearest whole pixel; percentages are resolved against the canvas and rounded the same way.
 
 Effects (`opacity`, `rotation`, `blur`, `shadow`) decorate the element without changing its geometry: the element stays anchored to its position, and its bounding box (used by `relative_to`) is unaffected.
 
@@ -102,7 +104,7 @@ Radial gradients radiate from the element center outwards. `stroke_color`, `outl
 | `path`    | Image file path.                                |
 | `filters` | Map of filters, applied in written order.       |
 
-Filters: `crop_top`, `crop_bottom`, `crop_left`, `crop_right` (pixels; negative values pad), `crop_box: [x, y, w, h]` (keeps a rectangle, pads outside with transparency), `resize: [w, h]` (omit one axis to keep aspect ratio), `rotate` (degrees, counter-clockwise), `flip` (`horizontal` or `vertical`), `opacity` (0–100), `saturate`, `contrast`, `brightness` (multipliers, `1` = unchanged), `greyscale` (boolean), `blur` (radius). Unknown filter names raise an error.
+Filters: `crop_top`, `crop_bottom`, `crop_left`, `crop_right` (pixels; negative values pad), `crop_box: [x, y, w, h]` (keeps a rectangle, pads outside with transparency), `resize: [w, h]` (use `null` for one axis to keep aspect ratio), `rotate` (degrees, counter-clockwise), `flip` (`horizontal` or `vertical`), `opacity` (0–100), `saturate`, `contrast`, `brightness` (multipliers, `1` = unchanged), `greyscale` (boolean), `blur` (radius).
 
 ### Line (`type: line`)
 
@@ -114,7 +116,7 @@ The line is drawn diagonally inside the rectangle given by `position`: `[x1, y1,
 | `thickness` | `1`     | Line width in pixels.                     |
 | `color`     | –       | Line color, plain or gradient.            |
 
-With `relative_to`, the whole rectangle moves as a block: the coordinates become offsets from the resolved anchor point. `anchor` places the selected anchor point of the line's bounding box on `(position[0], position[1])`.
+`anchor` and `relative_to` work as for other elements, using the line's bounding box. With `relative_to`, both corners move by the same offset.
 
 ### Shapes
 
@@ -125,7 +127,7 @@ All shapes accept `color` (plain or gradient), `outline_color`, `outline_width` 
 | `rectangle`       | `size: [w, h]`        | `corner_radius`, `corners` (4 booleans). |
 | `circle`          | `radius`              | –                                        |
 | `ellipse`         | `size: [w, h]`        | –                                        |
-| `polygon`         | `points: [[x, y],…]`  | –                                        |
+| `polygon`         | `points: [[x, y],…]`  | – (`position` locates the top-left of the points' bounding box). |
 | `regular-polygon` | `radius`, `sides`     | – (rotate with the common `rotation`)    |
 
 ## Practical example — event badge

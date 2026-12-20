@@ -235,6 +235,15 @@ SCALABLE_SCALAR_KEYS = (
 )
 SCALABLE_PAIR_KEYS = ("size", "offset", "end")
 GEOMETRY_FILTER_KEYS = ("crop_top", "crop_bottom", "crop_left", "crop_right", "resize")
+PIXEL_SCALAR_KEYS = (
+    "radius", "font_size", "line_spacing", "letter_spacing",
+    "corner_radius", "outline_width", "stroke_width", "thickness",
+)
+PIXEL_LIST_KEYS = ("position", "size", "points", "end")
+PIXEL_FILTER_SCALAR_KEYS = (
+    "crop_top", "crop_bottom", "crop_left", "crop_right", "rotate",
+)
+PIXEL_FILTER_LIST_KEYS = ("crop_box", "resize")
 
 
 def scale_card(card: dict[str, Any], scale: float) -> dict[str, Any]:
@@ -362,6 +371,70 @@ def transform_card(card: dict[str, Any]) -> dict[str, Any]:
                 element["text"] = transform_text(element["text"])
 
     return card
+
+
+def normalize_pixels(card: dict[str, Any]) -> dict[str, Any]:
+    """
+    Rounds resolved pixel geometry in the card to whole pixels.
+
+    Percentages and uniform scaling can turn coordinates into fractional
+    values, while Pillow drawing and compositing require whole pixels. This
+    pass rounds canvas dimensions, element positions, sizes, points, shadow
+    offsets and other pixel geometry once, before validation and rendering.
+    Values with an unexpected shape are left untouched for validation to
+    report.
+
+    Args:
+        card (Dict[str, Any]): The card with percentages already resolved.
+
+    Return:
+        Dict[str, Any]: The card with pixel geometry rounded to integers.
+    """
+    if not isinstance(card, dict):
+        return card
+    for key in ("width", "height"):
+        if key in card:
+            card[key] = _round_pixel_value(card[key])
+    elements = card.get("elements")
+    if not isinstance(elements, list):
+        return card
+    for element in elements:
+        if not isinstance(element, dict):
+            continue
+        for key in PIXEL_SCALAR_KEYS:
+            if key in element:
+                element[key] = _round_pixel_value(element[key])
+        for key in PIXEL_LIST_KEYS:
+            if key in element:
+                element[key] = _round_pixel_sequence(element[key])
+        shadow = element.get("shadow")
+        if isinstance(shadow, dict) and "offset" in shadow:
+            shadow["offset"] = _round_pixel_sequence(shadow["offset"])
+        filters = element.get("filters")
+        if isinstance(filters, dict):
+            for key in PIXEL_FILTER_SCALAR_KEYS:
+                if key in filters:
+                    filters[key] = _round_pixel_value(filters[key])
+            for key in PIXEL_FILTER_LIST_KEYS:
+                if key in filters:
+                    filters[key] = _round_pixel_sequence(filters[key])
+    return card
+
+
+def _round_pixel_sequence(value: Any) -> Any:
+    """Rounds every numeric value in a possibly nested pixel sequence."""
+    if not isinstance(value, (list, tuple)):
+        return value
+    return [_round_pixel_sequence(item) for item in value]
+
+
+def _round_pixel_value(value: Any) -> Any:
+    """Rounds one finite numeric pixel value to the nearest integer."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return value
+    if isinstance(value, float) and not math.isfinite(value):
+        return value
+    return round(value)
 
 
 def transform_text(text: Any) -> str | None:

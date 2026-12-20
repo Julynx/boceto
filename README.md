@@ -4,7 +4,7 @@
 
 ![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
 
-A command-line tool to render a single card image from a YAML or JSON specification.
+boceto renders a single card image from a YAML or JSON specification.
 
 ## Installation
 
@@ -12,7 +12,7 @@ A command-line tool to render a single card image from a YAML or JSON specificat
 pip install boceto
 ```
 
-Or with [uv](https://docs.astral.sh/uv/), from a clone of this repository:
+Or, from a clone of this repository:
 
 ```bash
 uv sync
@@ -25,38 +25,27 @@ boceto card.yaml --output card.png
 boceto card.json --output card.png
 cat card.yaml | boceto --output card.png
 
-# Render at 2x for print or retina output:
 boceto card.yaml --scale 2 --output card_2x.png
-
-# Inspect layout programmatically (element id -> bounding box):
 boceto card.yaml --info
-
-# Draw element ids and bounding box outlines over the image:
 boceto card.yaml --debug --output debug.png
 
-# Print a JSON Schema of the specification (for editor validation):
 boceto --schema > boceto.schema.json
 ```
 
-The specification can be YAML or JSON, passed as a file or piped to stdin:
-
-```bash
-boceto card.json --output card.png
-cat card.yaml | boceto --output card.png
-```
-
-If `--output` is omitted, the image is written to stdout as PNG bytes,
-so you can pipe it to other tools:
-
-```bash
-boceto card.yaml | some-other-tool
-```
+- `boceto` accepts a YAML or JSON spec file, or reads one from stdin when no file is given.
+- `--output` infers the image format from the file extension. Without `--output`, the image is written to stdout as PNG bytes. Use `--format` to choose another format for stdout.
+- `--scale` multiplies the canvas, geometry and font sizes.
+- `--info` prints element bounding boxes as JSON.
+- `--debug` draws element ids and bounding box outlines on the image.
+- `--schema` prints a JSON Schema for editor validation and exits without rendering.
+- Relative image and font paths resolve against the spec file's directory, or the working directory when reading from stdin.
+- Exit codes: `0` success, `1` rendering error, `2` usage error.
 
 ## Specification
 
-The specification defines the card canvas and the elements drawn on it, in order.
-This is the same specification used in the showcase above
-([docs/showcase.yaml](docs/showcase.yaml)):
+A spec defines a canvas and an ordered list of elements. Elements are drawn in list order, so later elements appear on top. Any element with an `id` can be referenced by later elements through `relative_to`.
+
+The image above shows the rendered card and its spec:
 
 ```yaml
 width: 552
@@ -100,163 +89,151 @@ elements:
     relative_to: [photo, bottom-left]
 ```
 
-Elements are drawn in list order. Any element with an `id` can be used as a
-reference by later elements through `relative_to` and `anchor`.
-
-### Python API
-
-boceto is also a library. The same specification dictionaries the CLI consumes
-can be rendered directly:
-
-```python
-from boceto import render_card
-
-spec = {"width": 250, "height": 350, "elements": [...]}
-image = render_card(spec)              # RGBA PIL image
-image = render_card(spec, scale=2)     # render at 2x
-```
-
-`CardBuilder(spec, base_path).render()` and `load_spec(path)` are exported for
-finer control, and `builder.element_positions` maps element ids to their
-bounding boxes after rendering.
+The complete spec is in [docs/showcase.yaml](docs/showcase.yaml).
 
 ### Canvas
 
-| Key                | Required | Default     | Description                  |
-| ------------------ | -------- | ----------- | ---------------------------- |
-| `width`, `height`  | Yes      | -           | Canvas size in pixels.       |
-| `background_color` | No       | transparent | Canvas color as `[r, g, b]`. |
-| `elements`         | Yes      | -           | List of elements to draw.    |
+| Key                | Required | Default     | Description                            |
+| ------------------ | -------- | ----------- | -------------------------------------- |
+| `width`, `height`  | Yes      | -           | Canvas size in pixels.                 |
+| `background_color` | No       | transparent | Canvas color. Accepts any plain color. |
+| `elements`         | Yes      | -           | List of elements to draw.              |
 
 ### Common element properties
 
-| Key           | Default   | Description                                                                |
-| ------------- | --------- | -------------------------------------------------------------------------- |
-| `type`        | -         | One of `text`, `image`, `rectangle`, `circle`, `ellipse`, `line`, `polygon`, `regular-polygon`. |
-| `id`          | -         | Name used by later elements for `relative_to`.                              |
-| `position`    | `[0, 0]`  | Absolute `[x, y]` position, or offset when `relative_to` is set.            |
-| `relative_to` | -         | `[id, anchor]`: place the element at the given anchor of another element.   |
-| `anchor`      | -         | Which point of this element lands on `position`. One of `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
-| `opacity`     | `100`     | Opacity percentage applied to the whole element.                            |
-| `rotation`    | `0`       | Rotation of the whole element around its center, in degrees. Supported by every element type. |
-| `blur`        | `0`       | Gaussian blur radius applied to the whole element.                          |
-| `shadow`      | -         | Drop shadow: `{offset: [x, y], blur, color}`.                               |
+| Key           | Default         | Description                                                                                                                                                                     |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`        | -               | `text`, `image`, `rectangle`, `circle`, `ellipse`, `line`, `polygon` or `regular-polygon`.                                                                                      |
+| `id`          | -               | Name later elements can use in `relative_to`.                                                                                                                                   |
+| `position`    | `[0, 0]`        | `[x, y]` vector, or offset when `relative_to` is set. Lines use `[x1, y1, x2, y2]`.                                                                                             |
+| `relative_to` | canvas top-left | `[id, anchor]`: reference element and the point on it that `position` starts from.                                                                                              |
+| `anchor`      | `top-left`      | Point of this element attached to `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center` or `bottom-right`. |
+| `opacity`     | `100`           | Opacity percentage applied to the whole element.                                                                                                                                |
+| `rotation`    | `0`             | Rotation around the element's center, in degrees. Supported by every element type.                                                                                              |
+| `blur`        | `0`             | Gaussian blur radius applied to the whole element.                                                                                                                              |
+| `shadow`      | -               | Drop shadow object: `{offset: [x, y], blur, color}`.                                                                                                                            |
 
-Without `anchor`, the position is the element's top-left corner.
-Without `relative_to`, the position is relative to the canvas top-left corner.
+The triad of positioning: `position`, `anchor`, and `relative_to`. By default, `anchor` is `top-left`, and `relative_to` is the top-left corner of the canvas. **What this means:** `position` is a vector from the top-left corner of the image to the top-left corner of each element (y is downwards positive). `anchor` specifies which part of the element this position vector is attached to, while `relative_to` is the reference element and its anchor.
 
-`opacity`, `rotation`, `blur` and `shadow` decorate the element without
-changing its geometry: the element stays anchored to its position, and its
-bounding box (used by `relative_to`) is unaffected.
-
-Coordinates accept percentages: `"50%"` resolves to half the canvas width for
-the horizontal axis and half the canvas height for the vertical axis.
+Coordinates are in pixels. Fractional coordinates are rounded to the nearest whole pixel. Percentage strings such as `"50%"` resolve against the canvas width for horizontal values and the canvas height for vertical values, then round the same way.
 
 ### Colors
 
-Every color accepts a component list `[r, g, b]` or `[r, g, b, a]`, a hex
-string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or a named color: `black`,
-`white`, `red`, `green`, `lime`, `blue`, `yellow`, `cyan`, `magenta`, `orange`,
-`purple`, `pink`, `brown`, `gray`/`grey`, `lightgray`/`lightgrey`,
-`darkgray`/`darkgrey`, `transparent`.
+A color can be:
 
-The fill `color` of any element can also be a gradient object:
+- a component list `[r, g, b]` or `[r, g, b, a]` with values from `0` to `255`,
+- a hex string `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`,
+- a named color: `black`, `white`, `red`, `green`, `lime`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `purple`, `pink`, `brown`, `gray`, `grey`, `lightgray`, `lightgrey`, `darkgray`, `darkgrey` or `transparent`.
+
+The fill `color` of any element can also be a gradient:
 
 ```yaml
 color:
   gradient: linear   # or radial
-  from: "#ff0000"    # color at the gradient start
-  to: "#0000ff"      # color at the gradient end
-  angle: 45          # optional, linear only, in degrees, 0 = top-to-bottom
+  from: "#ff0000"    # color at the start
+  to: "#0000ff"      # color at the end
+  angle: 45          # optional, linear only
 ```
 
-Radial gradients radiate from the element center outwards. `stroke_color`,
-`outline_color` and `shadow.color` only accept plain colors.
+Linear gradients run from `from` to `to`. Angle `0` runs top to bottom, and positive angles rotate the direction counter-clockwise. Radial gradients radiate from the element center outwards. `stroke_color`, `outline_color` and `shadow.color` accept plain colors only.
 
 ### Text
 
-| Key            | Default    | Description                                             |
-| -------------- | ---------- | ------------------------------------------------------- |
-| `text`         | -          | Text to draw.                                           |
-| `font_path`    | PIL default| Path to a TrueType font file, or a list of candidates tried in order. |
-| `font_size`    | `10`       | Font size in pixels.                                    |
-| `font_variant` | -          | Named variation of a variable font, e.g. `Bold`.        |
-| `width`        | -          | Width limit in pixels.                                  |
-| `overflow`     | `wrap`     | `wrap` breaks lines at `width`; `fit` scales the font down so the text fits; `crop` cuts the text off at `width`; `overflow` lets the text extend beyond it. `true`/`1`/`yes` are aliases for `overflow`, `false`/`0`/`no` are aliases for `crop`. |
-| `letter_spacing` | `0`      | Extra spacing between characters, in pixels. `wrap` accounts for it when measuring lines. |
-| `align`        | `left`     | `left`, `center` or `right`.                            |
-| `line_spacing` | `4`        | Extra spacing between lines, in pixels.                 |
-| `color`        | `black`    | Text color, plain or gradient.                          |
-| `stroke_width` | `0`        | Outline width around glyphs, in pixels.                 |
-| `stroke_color` | -          | Outline color.                                          |
+`type: text`
+
+| Key              | Default     | Description                                                                                                                                                         |
+| ---------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`           | -           | Text to draw. Numbers are converted to strings.                                                                                                                     |
+| `font_path`      | PIL default | Path to a TTF or OTF font, or a list of candidate paths tried in order.                                                                                             |
+| `font_size`      | `10`        | Font size in pixels.                                                                                                                                                |
+| `font_variant`   | -           | Named variation of a variable font, such as `Bold`.                                                                                                                 |
+| `width`          | -           | Width limit in pixels.                                                                                                                                              |
+| `overflow`       | `wrap`      | How text behaves past `width`: `wrap`, `fit`, `crop` or `overflow`. `true`, `1` and `yes` are aliases for `overflow`; `false`, `0` and `no` are aliases for `crop`. |
+| `align`          | `left`      | `left`, `center` or `right`.                                                                                                                                        |
+| `letter_spacing` | `0`         | Extra pixels between characters.                                                                                                                                    |
+| `line_spacing`   | `4`         | Extra pixels between lines.                                                                                                                                         |
+| `color`          | `black`     | Text color, plain or gradient.                                                                                                                                      |
+| `stroke_width`   | `0`         | Outline width around glyphs.                                                                                                                                        |
+| `stroke_color`   | -           | Outline color, plain only.                                                                                                                                          |
+
+`wrap` breaks lines to fit `width`, `fit` shrinks the font to fit `width`, `crop` cuts text off at `width`, and `overflow` lets text extend past it. `fit` and `crop` require `width`.
 
 ### Image
 
-| Key       | Default | Description                          |
-| --------- | ------- | ------------------------------------ |
-| `path`    | -       | Path to the image file.              |
-| `filters` | -       | Map of filters applied in key order. |
+`type: image`
 
-Filters:
+| Key       | Required | Description                         |
+| --------- | -------- | ----------------------------------- |
+| `path`    | Yes      | Path to the image file.             |
+| `filters` | No       | Filters to apply, in written order. |
 
-| Key           | Value                   | Description                                      |
-| ------------- | ----------------------- | ------------------------------------------------ |
-| `crop_top`    | pixels (negative pads)  | Trim the image at the top.                       |
-| `crop_bottom` | pixels (negative pads)  | Trim the image at the bottom.                    |
-| `crop_left`   | pixels (negative pads)  | Trim the image at the left.                      |
-| `crop_right`  | pixels (negative pads)  | Trim the image at the right.                     |
-| `crop_box`    | `[x, y, w, h]`          | Keep a rectangle of the source, padding with transparency. |
-| `resize`      | `[w, h]`                | Resize; omit one axis to preserve aspect ratio.  |
-| `rotate`      | degrees                 | Rotate counter-clockwise, expanding the canvas.  |
-| `flip`        | `horizontal`/`vertical` | Flip the image.                                  |
-| `opacity`     | `0`-`100`               | Opacity percentage.                              |
-| `saturate`    | `0`+ multiplier         | Color saturation multiplier.                     |
-| `contrast`    | `0`+ multiplier         | Contrast multiplier.                             |
-| `brightness`  | `0`+ multiplier         | Brightness multiplier.                           |
-| `greyscale`   | boolean                 | Convert to greyscale.                            |
-| `blur`        | radius in pixels        | Gaussian blur.                                   |
+Supported filters:
 
-Unknown filter names raise an error.
+| Key           | Value                      | Description                                                               |
+| ------------- | -------------------------- | ------------------------------------------------------------------------- |
+| `crop_top`    | pixels, negative pads      | Trim the top edge.                                                        |
+| `crop_bottom` | pixels, negative pads      | Trim the bottom edge.                                                     |
+| `crop_left`   | pixels, negative pads      | Trim the left edge.                                                       |
+| `crop_right`  | pixels, negative pads      | Trim the right edge.                                                      |
+| `crop_box`    | `[x, y, w, h]`             | Keep a rectangle of the source. Areas outside the source are transparent. |
+| `resize`      | `[w, h]`                   | Resize. Use `null` for one axis to preserve the aspect ratio.             |
+| `rotate`      | degrees, integer           | Rotate counter-clockwise. The canvas expands to fit.                      |
+| `flip`        | `horizontal` or `vertical` | Flip the image.                                                           |
+| `opacity`     | `0` to `100`               | Opacity percentage.                                                       |
+| `saturate`    | multiplier, `1` unchanged  | Color saturation.                                                         |
+| `contrast`    | multiplier, `1` unchanged  | Contrast.                                                                 |
+| `brightness`  | multiplier, `1` unchanged  | Brightness.                                                               |
+| `greyscale`   | boolean                    | Convert to greyscale.                                                     |
+| `blur`        | radius in pixels           | Gaussian blur.                                                            |
 
 ### Line
 
-The line is drawn diagonally inside the rectangle given by `position`:
-`[x1, y1, x2, y2]` are the two opposite corners.
+`type: line`
 
-| Key         | Required | Description                                                     |
-| ----------- | -------- | --------------------------------------------------------------- |
-| `position`  | Yes      | `[x1, y1, x2, y2]`: the two corners of the line's bounding rectangle. |
-| `thickness` | No       | Line width in pixels (default `1`).                             |
-| `color`     | No       | Line color.                                                     |
+A line is drawn between two opposite corners of a rectangle. Its `position` takes four values instead of two: `[x1, y1, x2, y2]`.
 
-With `relative_to`, the whole rectangle moves as a block: the coordinates
-become offsets from the resolved anchor point. `anchor` works like for other
-elements: the selected anchor point of the line's bounding box lands on
-`(position[0], position[1])`.
+| Key         | Default | Description                                                  |
+| ----------- | ------- | ------------------------------------------------------------ |
+| `position`  | -       | Required. `[x1, y1, x2, y2]`, the corners the line connects. |
+| `thickness` | `1`     | Line width in pixels.                                        |
+| `color`     | -       | Line color, plain or gradient.                               |
+
+`anchor` and `relative_to` work as for other elements, using the line's bounding box. With `relative_to`, both corners move by the same offset.
 
 ### Shapes
 
-Shapes support `color` (plain or gradient), `outline_color` and
-`outline_width` (default width `1`).
+Shapes accept `color` (plain or gradient), `outline_color`, `outline_width` (default `1`) and all common properties.
 
-| Key         | Required       | Description                                              |
-| ----------- | -------------- | -------------------------------------------------------- |
-| `rectangle` | `size`         | Optional `corner_radius` and `corners` (4 booleans).      |
-| `circle`    | `radius`       | -                                                        |
-| `ellipse`   | `size`         | -                                                        |
-| `line`      | `end`          | See Line.                                                |
-| `polygon`   | `points`       | List of `[x, y]` vertices.                               |
-| `regular-polygon` | `radius`, `sides` | -                                            |
+| Type              | Required keys           | Extra keys                                                                              |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------------- |
+| `rectangle`       | `size: [w, h]`          | `corner_radius`, `corners` (4 booleans: top-left, top-right, bottom-right, bottom-left) |
+| `circle`          | `radius`                | -                                                                                       |
+| `ellipse`         | `size: [w, h]`          | -                                                                                       |
+| `polygon`         | `points: [[x, y], ...]` | -                                                                                       |
+| `regular-polygon` | `radius`, `sides`       | -                                                                                       |
+
+For a polygon, `position` locates the top-left of the bounding box around its points, and `anchor` refers to that box. Rotate a regular polygon with the common `rotation` property.
+
+### Python API
+
+```python
+from boceto import CardBuilder, load_spec, render_card
+
+spec = {"width": 250, "height": 350, "elements": [...]}
+image = render_card(spec)
+image = render_card(spec, scale=2)
+
+spec, base_path = load_spec("card.yaml")
+builder = CardBuilder(spec, base_path)
+image = builder.render()
+boxes = builder.element_positions
+```
+
+`render_card` returns a Pillow RGBA image. `CardBuilder` exposes the rendered element bounding boxes through `element_positions`, keyed by element `id`.
 
 ## DeckSmith
 
-boceto is the minimal, single-card core of [DeckSmith](https://github.com/Julynx/decksmith):
-no web UI, no CSV data files, no deck building. One specification, one image.
-
-If you want to build entire decks instead of single images, use
-[DeckSmith](https://github.com/Julynx/decksmith): it renders a stable card
-template against a data file, so every card in a deck is generated from one
-shared design.
+boceto is the single-card core of [DeckSmith](https://github.com/Julynx/decksmith). For rendering a whole deck from one shared template, use DeckSmith.
 
 ## Development
 
@@ -266,17 +243,13 @@ uv run pytest
 uv run ruff check .
 ```
 
-The regression tests compare rendered cards against committed baseline
-images. Because rendering depends on font metrics, re-baseline them after a
-deliberate rendering change (see the
-[technical description](docs/technical_description.md#83-baseline-sensitivity)):
+Regression tests compare rendered cards against committed baseline images. Rendering depends on font metrics, so re-baseline deliberately after an intended rendering change. See the [technical description](docs/technical_description.md#83-baseline-sensitivity).
 
 ```bash
 uv run python -m tests.regenerate
 ```
 
-The full architecture documentation lives in
-[docs/technical_description.md](docs/technical_description.md).
+Architecture notes for contributors are in [docs/technical_description.md](docs/technical_description.md).
 
 ## License
 

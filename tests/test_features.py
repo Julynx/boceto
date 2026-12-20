@@ -405,6 +405,116 @@ def test_malformed_values_raise_validation_errors():
             )
 
 
+def test_fractional_positions_round_to_whole_pixels():
+    """Fractional positions and percentages round consistently to pixels."""
+    spec = {
+        "width": 101,
+        "height": 101,
+        "elements": [
+            {
+                "type": "rectangle",
+                "size": [10, 10],
+                "position": [10.6, 20.4],
+                "color": "black",
+                "id": "fractional",
+            },
+            {
+                "type": "rectangle",
+                "size": [10, 10],
+                "position": ["33%", "66%"],
+                "color": "black",
+                "id": "percentage",
+            },
+        ],
+    }
+    builder = boceto.CardBuilder(copy.deepcopy(spec))
+    builder.render()
+    assert builder.element_positions["fractional"][:2] == (11, 20)
+    assert builder.element_positions["percentage"][:2] == (33, 67)
+
+
+def test_fractional_geometry_with_gradient_renders():
+    """Fractional sizes and polygon points render with gradient fills."""
+    specs = (
+        {
+            "type": "rectangle",
+            "size": [20.5, 20.7],
+            "position": [10.2, 10.2],
+            "color": {
+                "gradient": "linear",
+                "from": "#ff0000",
+                "to": "#0000ff",
+            },
+        },
+        {
+            "type": "ellipse",
+            "size": [21.5, 11.7],
+            "position": [10.2, 10.2],
+            "color": {
+                "gradient": "radial",
+                "from": "#ff0000",
+                "to": "#0000ff",
+            },
+        },
+        {
+            "type": "polygon",
+            "points": [[10.2, 10.2], [30.7, 10.4], [20.1, 30.9]],
+            "position": [5.5, 6.5],
+            "color": {
+                "gradient": "linear",
+                "from": "#ff0000",
+                "to": "#0000ff",
+            },
+        },
+    )
+    for element in specs:
+        card = boceto.render_card(
+            {"width": 100, "height": 100, "elements": [element]}
+        )
+        assert card.getbbox() is not None, element["type"]
+
+
+def test_fractional_scale_renders_gradient_geometry():
+    """Non-integer scale factors snap canvas and shape geometry to pixels."""
+    spec = {
+        "width": 100,
+        "height": 100,
+        "elements": [
+            {
+                "type": "rectangle",
+                "size": [21, 21],
+                "position": [10, 10],
+                "color": {
+                    "gradient": "linear",
+                    "from": "#ff0000",
+                    "to": "#0000ff",
+                },
+            }
+        ],
+    }
+    card = boceto.CardBuilder(copy.deepcopy(spec), scale=1.25).render()
+    assert card.size == (125, 125)
+
+
+def test_invalid_position_coordinates_raise_descriptive_error():
+    """Non-numeric position values fail validation with a clear message."""
+    spec = {
+        "width": 100,
+        "height": 100,
+        "elements": [
+            {
+                "type": "rectangle",
+                "size": [10, 10],
+                "position": [10, "not-a-number"],
+            }
+        ],
+    }
+    with pytest.raises(
+        ValueError, match=re.escape("Validation error at 'position[1]'")
+    ):
+        boceto.render_card(spec)
+
+
 def test_image_filters_work_on_non_filterable_modes(tmp_path):
     """Applies filters to palette, bilevel and integer images without a mode error."""
     for mode in ("P", "1", "I"):

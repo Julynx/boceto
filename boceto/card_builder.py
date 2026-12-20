@@ -13,8 +13,13 @@ from PIL import Image, ImageDraw
 from boceto.colors import parse_color
 from boceto.logger import logger
 from boceto.renderers import ImageRenderer, ShapeRenderer, TextRenderer
-from boceto.utils import apply_anchor, int_tuple
-from boceto.validate import scale_card, transform_card, validate_card
+from boceto.utils import apply_anchor, pixel_tuple
+from boceto.validate import (
+    normalize_pixels,
+    scale_card,
+    transform_card,
+    validate_card,
+)
 
 
 class CardBuilder:
@@ -44,7 +49,7 @@ class CardBuilder:
             The spec is deep-copied, so the caller's dictionary is never
             modified, and the same spec dictionary can be rendered repeatedly.
         """
-        self.spec = scale_card(deepcopy(spec), scale)
+        self.spec = normalize_pixels(scale_card(deepcopy(spec), scale))
         self.base_path = base_path
         width = self.spec.get("width", 250)
         height = self.spec.get("height", 350)
@@ -75,7 +80,7 @@ class CardBuilder:
             ValueError: If the referenced element for relative positioning is not found.
         """
         if "relative_to" not in element:
-            return int_tuple(tuple(element.get("position", [0, 0])))
+            return pixel_tuple(tuple(element.get("position", [0, 0])))
 
         relative_identifier, anchor = element["relative_to"]
         if relative_identifier not in self.element_positions:
@@ -91,7 +96,7 @@ class CardBuilder:
             anchor_point[index % 2] + value
             for index, value in enumerate(element.get("position", [0, 0]))
         )
-        return int_tuple(offset)
+        return pixel_tuple(offset)
 
     def _store_element_position(
         self, element_identifier: str, bbox: tuple[int, int, int, int]
@@ -110,7 +115,7 @@ class CardBuilder:
         Raises:
             Exception: If an error occurs during rendering.
         """
-        self.spec = transform_card(self.spec)
+        self.spec = normalize_pixels(transform_card(self.spec))
         validate_card(self.spec)
 
         renderers = {

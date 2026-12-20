@@ -2,7 +2,7 @@
 This module provides utility functions for text wrapping and positioning.
 """
 
-import contextlib
+import math
 from collections.abc import Callable
 
 from PIL import ImageFont
@@ -85,16 +85,28 @@ def apply_anchor(size: tuple[int, ...], anchor: str) -> tuple[int, int]:
     return anchor_points[anchor]
 
 
-def int_tuple(tuple_value: tuple[any, ...]) -> tuple[int, ...]:
+def pixel_tuple(values: tuple[object, ...]) -> tuple[int, ...]:
     """
-    Converts a tuple of any type to a tuple of integers.
+    Converts pixel coordinates to a tuple of rounded integers.
+
     Args:
-        tuple_value (Tuple[any, ...]): The tuple to convert.
+        values (Tuple[object, ...]): Pixel coordinate values.
+
     Returns:
-        Tuple[int, ...]: The converted tuple.
+        Tuple[int, ...]: The coordinates rounded to whole pixels.
+
+    Raises:
+        ValueError: If a coordinate is not a finite number.
     """
-    converted = []
-    for element in tuple_value:
-        with contextlib.suppress(ValueError):
-            converted.append(int(element))
-    return tuple(converted)
+    pixels = []
+    for index, value in enumerate(values):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or (isinstance(value, float) and not math.isfinite(value))
+        ):
+            raise ValueError(
+                f"Coordinate at index {index} must be a finite number, got {value!r}"
+            )
+        pixels.append(round(value))
+    return tuple(pixels)

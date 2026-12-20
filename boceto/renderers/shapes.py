@@ -112,8 +112,12 @@ class ShapeRenderer:
         paint: dict[str, Any],
     ):
         """Draws the shape filled with a gradient paint through a shape mask."""
+        left = round(absolute_pos[0])
+        top = round(absolute_pos[1])
+        width = round(size[0])
+        height = round(size[1])
         gradient_image = build_gradient(
-            (int(size[0]), int(size[1])),
+            (width, height),
             tuple(paint["from"]),
             tuple(paint["to"]),
             paint["gradient"],
@@ -122,20 +126,13 @@ class ShapeRenderer:
         mask = Image.new("L", layer.size, 0)
         mask_draw = ImageDraw.Draw(mask)
         filled_element = element | {"fill": 255}
-        draw_func(mask_draw, absolute_pos, filled_element)
-        mask = mask.crop(
-            (
-                absolute_pos[0],
-                absolute_pos[1],
-                absolute_pos[0] + size[0],
-                absolute_pos[1] + size[1],
-            )
-        )
+        draw_func(mask_draw, (left, top), filled_element)
+        mask = mask.crop((left, top, left + width, top + height))
         gradient_image.putalpha(mask)
-        layer.alpha_composite(gradient_image, dest=absolute_pos)
+        layer.alpha_composite(gradient_image, dest=(left, top))
         if element.get("outline_color") is not None:
             layer_draw = ImageDraw.Draw(layer, "RGBA")
-            draw_func(layer_draw, absolute_pos, element | {"fill": None})
+            draw_func(layer_draw, (left, top), element | {"fill": None})
 
     def _draw_shape_circle(
         self,

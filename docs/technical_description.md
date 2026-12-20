@@ -69,7 +69,7 @@ boceto/
 ├── main.py            CLI entry point: argument handling, save, exit codes
 ├── spec_loader.py     Spec parsing (YAML and JSON) and base path resolution
 ├── card_builder.py    Rendering orchestrator
-├── validate.py        Spec validation, percentage resolution, scaling, type casts
+├── validate.py        Spec validation, percentage resolution, pixel rounding, scaling
 ├── colors.py          Color parsing: component lists, hex strings, named colors
 ├── effects.py         Element-level blur, shadow, rotation and opacity
 ├── gradients.py       Linear and radial gradient fills for shapes
@@ -79,7 +79,7 @@ boceto/
 │   ├── image.py       Image drawing: loading, filters, anchoring
 │   └── shapes.py      Geometric shapes: rectangle, circle, ellipse, line, polygons
 ├── image_ops.py       Image filters applied by the image renderer
-├── utils.py           Anchors, text wrapping, integer conversion
+├── utils.py           Anchors, text wrapping, pixel tuple rounding
 └── logger.py          Logging setup: stderr console + user log file
 ```
 
@@ -147,9 +147,11 @@ factor. Its public method is `render()`, which:
 
 1. Applies `transform_card` (type casts, color normalization, percentage
    resolution, alias normalization).
-2. Runs `validate_card` (raises on any invalid property).
-3. Draws each element in list order through the matching renderer.
-4. Returns the composed RGBA image.
+2. Applies `normalize_pixels`, rounding resolved pixel geometry (canvas size,
+   positions, sizes, points, shadow offsets, pixel filters) to whole pixels.
+3. Runs `validate_card` (raises on any invalid property).
+4. Draws each element in list order through the matching renderer.
+5. Returns the composed RGBA image.
 
 Elements get absolute positions via `_calculate_absolute_position`, which
 resolves `relative_to` against stored bounding boxes in `element_positions`.
@@ -169,6 +171,7 @@ Three public pieces:
 | `SPECS_FOR_TYPE`   | Schema per element type; merged with `ELEMENT_SPEC`.      |
 | `validate_card`    | Validates the root and every element, raising on failure.  |
 | `transform_card`   | Normalizes colors and gradient paints, resolves percentages, normalizes aliases and casts text values before validation. Values with an unexpected shape are left untouched so validation reports them as jval errors. |
+| `normalize_pixels` | Rounds resolved pixel geometry to whole pixels after scaling and percentage resolution. Non-numeric values are left for validation to reject. |
 | `scale_card`       | Scales every geometric value by a uniform factor.          |
 
 Schemas are expressed in the `jval` mini-language: `*` marks required keys,
@@ -283,7 +286,7 @@ mode" error.
 | ----------------- | -------------------------------------------------------- |
 | `get_wrapped_text`| Greedy word wrap measured with the target font (an optional measuring function, used for letter-spaced text). |
 | `apply_anchor`    | Maps an anchor name to a point of a size or bounding box. |
-| `int_tuple`       | Casts a tuple's values to int, skipping non-numeric ones. |
+| `pixel_tuple`     | Rounds a tuple of pixel coordinates to integers, raising on non-numeric values. |
 
 Anchor names: `top-left`, `top-center`, `top-right`, `middle-left`,
 `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.
