@@ -227,7 +227,9 @@ projection onto the gradient direction (angle 0 = top-to-bottom, positive
 angles rotate the direction counter-clockwise), normalized to the shape
 extent. Radial gradients radiate from the center outwards. Gradients are
 used as fill colors: renderers rasterize the element into a mask and
-composite the gradient through it, then draw strokes or outlines on top.
+composite the gradient through it, multiplying the gradient stop alpha with
+the mask so transparent stops blend over what is underneath, then draw
+strokes or outlines on top.
 
 ### 4.5.3 `schema.py`
 
@@ -274,7 +276,8 @@ values pad with transparency), `crop_box` (`[x, y, w, h]` window that pads
 outside the source), `resize` (one axis may be None to keep aspect ratio),
 `rotate` (degrees, expands canvas), `flip` (`horizontal`/`vertical`),
 `opacity` (0–100 percent), `saturate`, `contrast`, `brightness`
-(multipliers), `greyscale` (boolean) and `blur` (radius). Unknown filter
+(multipliers), `greyscale` (boolean), `blur` (radius) and `rounded_corners`
+(radius, clears the area outside the rounded mask). Unknown filter
 names raise a `ValueError` listing the supported filters. Images in modes
 the filters cannot process (palette, bilevel, integer and float images) are
 converted to RGBA first, so filtering never fails with an "image has wrong

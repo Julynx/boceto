@@ -2,9 +2,11 @@
 
 [[PYPI]](https://pypi.org/project/boceto/) | [[SKILL]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/SKILL.md) | [[LICENSE]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/LICENSE)
 
-![boceto showcase: the YAML spec and the card it renders](docs/showcase.png)
+![boceto showcase: the YAML spec beside the Jazz Night ticket it renders](docs/showcase.png)
 
 boceto renders a single card image from a YAML or JSON specification.
+
+The showcase above is rendered from [docs/showcase.yaml](docs/showcase.yaml). Theater photo: [Rennes Opéra salle](https://commons.wikimedia.org/wiki/File:Rennes_Op%C3%A9ra_salle.jpg) by Pymouss, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.
 
 ## Installation
 
@@ -45,51 +47,50 @@ boceto --schema > boceto.schema.json
 
 A spec defines a canvas and an ordered list of elements. Elements are drawn in list order, so later elements appear on top. Any element with an `id` can be referenced by later elements through `relative_to`.
 
-The image above shows the rendered card and its spec:
+A minimal example:
+
+![boceto minimal example: a rounded navy panel with a gradient, a drop shadow, a gold accent line and the text "Hello, boceto"](docs/minimal_example.png)
 
 ```yaml
-width: 552
-height: 921
-background_color: [16, 22, 34]
+width: 400
+height: 200
+background_color: "#101622"
 elements:
-  - type: image
-    path: ../tests/data/resources/example.webp
-    filters: {resize: [552, 552]}
-    position: [0, 0]
-    id: photo
   - type: rectangle
-    size: [486, 248]
-    corner_radius: 17
-    color: [28, 38, 58]
-    position: [33, 33]
-    relative_to: [photo, bottom-left]
+    size: [340, 120]
+    position: [30, 40]
+    corner_radius: 16
+    color:
+      gradient: linear
+      from: "#2a3d63"
+      to: "#141c2f"
+      angle: 45
+    shadow:
+      offset: [0, 6]
+      blur: 12
+      color: "#00000080"
     id: panel
-  - type: text
-    text: boceto
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 39
-    font_variant: Bold
-    color: [255, 255, 255]
-    position: [28, 33]
-    relative_to: [panel, top-left]
-  - type: text
-    text: One spec, one rendered card.
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 28
-    color: [176, 190, 214]
-    position: [28, 94]
-    relative_to: [panel, top-left]
-  - type: text
-    text: Mansion
-    font_path: ../tests/data/resources/noto_sans_jp.ttf
-    font_size: 47
-    font_variant: Bold
-    color: [255, 255, 255]
-    position: [33, -88]
-    relative_to: [photo, bottom-left]
-```
 
-The complete spec is in [docs/showcase.yaml](docs/showcase.yaml).
+  - type: text
+    text: Hello, boceto
+    font_size: 30
+    color: white
+    position: [24, 20]
+    relative_to: [panel, top-left]
+
+  - type: line
+    position: [24, 64, 120, 64]
+    thickness: 2
+    color: "#f6c344"
+    relative_to: [panel, top-left]
+
+  - type: text
+    text: Rendered from one YAML file.
+    font_size: 14
+    color: "#9fb4d4"
+    position: [24, 78]
+    relative_to: [panel, top-left]
+```
 
 ### Canvas
 
@@ -185,6 +186,7 @@ Supported filters:
 | `brightness`  | multiplier, `1` unchanged  | Brightness.                                                               |
 | `greyscale`   | boolean                    | Convert to greyscale.                                                     |
 | `blur`        | radius in pixels           | Gaussian blur.                                                            |
+| `rounded_corners` | radius in pixels       | Round the image corners, making the area outside transparent.             |
 
 ### Line
 

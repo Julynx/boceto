@@ -68,6 +68,7 @@ IMAGE_SPEC: dict[str, Any] = {
         "?*brightness": "<?float>",
         "?*greyscale": "<?bool>",
         "?*blur": "<?float>",
+        "?*rounded_corners": "<?int>",
     },
 }
 
@@ -234,7 +235,10 @@ SCALABLE_SCALAR_KEYS = (
     "corner_radius", "outline_width", "stroke_width", "thickness", "blur",
 )
 SCALABLE_PAIR_KEYS = ("size", "offset", "end")
-GEOMETRY_FILTER_KEYS = ("crop_top", "crop_bottom", "crop_left", "crop_right", "resize")
+GEOMETRY_FILTER_KEYS = (
+    "crop_top", "crop_bottom", "crop_left", "crop_right", "resize",
+    "rounded_corners",
+)
 PIXEL_SCALAR_KEYS = (
     "radius", "font_size", "line_spacing", "letter_spacing",
     "corner_radius", "outline_width", "stroke_width", "thickness",
@@ -242,6 +246,7 @@ PIXEL_SCALAR_KEYS = (
 PIXEL_LIST_KEYS = ("position", "size", "points", "end")
 PIXEL_FILTER_SCALAR_KEYS = (
     "crop_top", "crop_bottom", "crop_left", "crop_right", "rotate",
+    "rounded_corners",
 )
 PIXEL_FILTER_LIST_KEYS = ("crop_box", "resize")
 

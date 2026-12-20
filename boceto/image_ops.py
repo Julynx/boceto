@@ -7,7 +7,7 @@ loudly instead of being silently ignored.
 
 from typing import Any
 
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 ADJUSTMENT_FILTERS = ("saturate", "contrast", "brightness")
 
@@ -178,3 +178,20 @@ class ImageOps:
     @staticmethod
     def _filter_blur(img: Image.Image, radius: float) -> Image.Image:
         return img.filter(ImageFilter.GaussianBlur(radius))
+
+    @staticmethod
+    def _filter_rounded_corners(img: Image.Image, radius: int) -> Image.Image:
+        """Rounds the image corners to the given radius, clearing the outside."""
+        if not img.width or not img.height:
+            return img
+        radius = max(radius, 0)
+        img = img.convert("RGBA")
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (0, 0, img.width - 1, img.height - 1),
+            radius=radius,
+            fill=255,
+        )
+        alpha = ImageChops.multiply(img.split()[3], mask)
+        img.putalpha(alpha)
+        return img

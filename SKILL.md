@@ -104,7 +104,7 @@ Radial gradients radiate from the element center outwards. `stroke_color`, `outl
 | `path`    | Image file path.                          |
 | `filters` | Map of filters, applied in written order. |
 
-Filters: `crop_top`, `crop_bottom`, `crop_left`, `crop_right` (pixels; negative values pad), `crop_box: [x, y, w, h]` (keeps a rectangle, pads outside with transparency), `resize: [w, h]` (use `null` for one axis to keep aspect ratio), `rotate` (degrees, counter-clockwise), `flip` (`horizontal` or `vertical`), `opacity` (0–100), `saturate`, `contrast`, `brightness` (multipliers, `1` = unchanged), `greyscale` (boolean), `blur` (radius).
+Filters: `crop_top`, `crop_bottom`, `crop_left`, `crop_right` (pixels; negative values pad), `crop_box: [x, y, w, h]` (keeps a rectangle, pads outside with transparency), `resize: [w, h]` (use `null` for one axis to keep aspect ratio), `rotate` (degrees, counter-clockwise), `flip` (`horizontal` or `vertical`), `opacity` (0–100), `saturate`, `contrast`, `brightness` (multipliers, `1` = unchanged), `greyscale` (boolean), `blur` (radius), `rounded_corners` (radius in pixels).
 
 ### Line (`type: line`)
 

@@ -7,7 +7,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from boceto.effects import apply_effects, has_element_effects
 from boceto.gradients import build_gradient
@@ -321,7 +321,11 @@ class TextRenderer:
             paint["gradient"],
             paint.get("angle", 0),
         )
-        gradient_image.putalpha(fill_mask.crop(ink_bbox))
+        gradient_image.putalpha(
+            ImageChops.multiply(
+                gradient_image.getchannel("A"), fill_mask.crop(ink_bbox)
+            )
+        )
         layer.alpha_composite(gradient_image, dest=(ink_bbox[0], ink_bbox[1]))
 
     def _get_draw_kwargs(self, element: dict[str, Any]) -> dict[str, Any]:

@@ -285,6 +285,33 @@ def test_gradient_paint_renders():
     assert bottom[2] >= 240, bottom
 
 
+def test_gradient_alpha_composites_through_mask():
+    """Gradient fills keep their stop transparency inside the shape mask."""
+    card = boceto.render_card(
+        {
+            "width": 120,
+            "height": 60,
+            "elements": [
+                {
+                    "type": "rectangle",
+                    "size": [100, 40],
+                    "position": [10, 10],
+                    "color": {
+                        "gradient": "linear",
+                        "from": "#ff0000",
+                        "to": "#ff000000",
+                        "angle": 90,
+                    },
+                }
+            ],
+        }
+    )
+    left = card.getpixel((15, 30))
+    right = card.getpixel((105, 30))
+    assert left[3] > 240, left
+    assert right[3] < 32, right
+
+
 def test_gradient_text_and_line_render():
     """Gradient paint fills text and line elements."""
     from PIL import ImageChops
@@ -536,6 +563,52 @@ def test_image_filters_work_on_non_filterable_modes(tmp_path):
         }
         card = boceto.render_card(spec)
         assert isinstance(card, Image.Image)
+
+
+def test_rounded_corners_filter_masks_corners(tmp_path):
+    """rounded_corners clears the corners while keeping the center intact."""
+    image_path = tmp_path / "solid.png"
+    Image.new("RGB", (40, 40), "red").save(image_path)
+    card = boceto.render_card(
+        {
+            "width": 60,
+            "height": 60,
+            "background_color": "white",
+            "elements": [
+                {
+                    "type": "image",
+                    "path": str(image_path),
+                    "position": [10, 10],
+                    "filters": {"rounded_corners": 12},
+                }
+            ],
+        }
+    )
+    assert card.getpixel((10, 10)) == (255, 255, 255, 255)
+    assert card.getpixel((30, 10)) == (255, 0, 0, 255)
+    assert card.getpixel((30, 30)) == (255, 0, 0, 255)
+    assert card.getpixel((10, 49)) == (255, 255, 255, 255)
+
+
+def test_rounded_corners_filter_scales_with_card(tmp_path):
+    """Uniform scaling enlarges the rounded corners radius."""
+    image_path = tmp_path / "solid.png"
+    Image.new("RGB", (40, 40), "red").save(image_path)
+    spec = {
+        "width": 40,
+        "height": 40,
+        "elements": [
+            {
+                "type": "image",
+                "path": str(image_path),
+                "filters": {"rounded_corners": 10},
+            }
+        ],
+    }
+    base_card = boceto.CardBuilder(copy.deepcopy(spec)).render()
+    scaled_card = boceto.CardBuilder(copy.deepcopy(spec), scale=2).render()
+    assert base_card.getpixel((5, 5))[:3] == (255, 0, 0)
+    assert scaled_card.getpixel((5, 5))[3] == 0
 
 
 def test_regular_polygon_supports_top_level_rotation():

@@ -5,7 +5,7 @@ This module contains the ShapeRenderer class for drawing shapes on cards.
 import operator
 from typing import Any
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from boceto.effects import apply_effects, has_element_effects
 from boceto.gradients import build_gradient
@@ -128,7 +128,9 @@ class ShapeRenderer:
         filled_element = element | {"fill": 255}
         draw_func(mask_draw, (left, top), filled_element)
         mask = mask.crop((left, top, left + width, top + height))
-        gradient_image.putalpha(mask)
+        gradient_image.putalpha(
+            ImageChops.multiply(gradient_image.getchannel("A"), mask)
+        )
         layer.alpha_composite(gradient_image, dest=(left, top))
         if element.get("outline_color") is not None:
             layer_draw = ImageDraw.Draw(layer, "RGBA")
@@ -374,7 +376,9 @@ def _draw_gradient_line(
         paint["gradient"],
         paint.get("angle", 0),
     )
-    gradient_image.putalpha(mask.crop(bbox))
+    gradient_image.putalpha(
+        ImageChops.multiply(gradient_image.getchannel("A"), mask.crop(bbox))
+    )
     layer.alpha_composite(gradient_image, dest=(bbox[0], bbox[1]))
 
 
