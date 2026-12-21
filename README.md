@@ -8,7 +8,7 @@ boceto renders a single card image from a YAML or JSON specification.
 
 The showcase above is rendered from [docs/showcase.yaml](docs/showcase.yaml). Theater photo: [Rennes Opéra salle](https://commons.wikimedia.org/wiki/File:Rennes_Op%C3%A9ra_salle.jpg) by Pymouss, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.
 
-## Why not just HTML + CSS
+## Why not just HTML + CSS?
 
 We compared boceto against an HTML + CSS rendering workflow on Playwright (Chromium) across [10 realistic designs](benchmarks/designs); here are the results:
 
