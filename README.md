@@ -2,7 +2,7 @@
 
 [[PYPI]](https://pypi.org/project/boceto/) | [[SKILL]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/SKILL.md) | [[LICENSE]](https://raw.githubusercontent.com/Julynx/boceto/refs/heads/main/LICENSE)
 
-![boceto showcase: the YAML spec beside the Jazz Night ticket it renders](docs/showcase.png)
+![boceto showcase: the Jazz Night ticket above the YAML spec that renders it](docs/showcase.png)
 
 boceto renders a single card image from a YAML or JSON specification.
 

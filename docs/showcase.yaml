@@ -2,31 +2,18 @@ width: 640
 height: 360
 background_color: "#151222"
 elements:
-  - {type: image, path: showcase_theater.jpg, position: [40, 50],
-     filters: {crop_box: [0, 120, 960, 446], resize: [560, 260],
-               rounded_corners: 22}}
-  - {type: rectangle, size: [560, 260], position: [40, 50],
-     corner_radius: 22,
-     color: {gradient: linear, from: "#f6c344", to: "#f6c34499",
-             angle: 90}}
-  - {type: line, position: [215, 78, 215, 282], thickness: 2,
-     color: "#15122266"}
+  - {type: image, path: showcase_theater.jpg, position: [40, 50], filters: {crop_box: [0, 120, 960, 446],
+     resize: [560, 260], rounded_corners: 22}}
+  - {type: rectangle, size: [560, 260], position: [40, 50], corner_radius: 22, color: {gradient: linear,
+     from: "#f6c344", to: "#f6c34499", angle: 90}}
+  - {type: line, position: [215, 78, 215, 282], thickness: 2, color: "#15122266"}
   - {type: circle, radius: 16, position: [199, 34], color: "#151222"}
   - {type: circle, radius: 16, position: [199, 294], color: "#151222"}
-  - {type: text, text: "FRIDAY / 21:00 / ROOM 4",
-     font_path: ../tests/data/resources/noto_sans_jp.ttf,
-     font_size: 11, font_variant: Bold, letter_spacing: 2,
-     color: "#151222", position: [242, 76]}
-  - {type: text, text: "JAZZ\nNIGHT",
-     font_path: ../tests/data/resources/noto_sans_jp.ttf,
-     font_size: 54, font_variant: Black, color: "#151222",
-     position: [238, 94]}
-  - {type: text, text: "Live quartet · Doors 20:30",
-     font_path: ../tests/data/resources/noto_sans_jp.ttf,
-     font_size: 13, font_variant: Medium, color: "#151222",
-     position: [244, 242]}
-  - {type: text, text: "ADMIT ONE",
-     font_path: ../tests/data/resources/noto_sans_jp.ttf,
-     font_size: 13, font_variant: Bold, letter_spacing: 3,
-     color: "#151222", position: [128, 180], anchor: center,
-     rotation: 90}
+  - {type: text, text: "FRIDAY / 21:00 / ROOM 4", font_path: ../tests/data/resources/noto_sans_jp.ttf, font_size: 11,
+     font_variant: Bold, letter_spacing: 2, color: "#151222", position: [242, 76]}
+  - {type: text, text: "JAZZ\nNIGHT", font_path: ../tests/data/resources/noto_sans_jp.ttf, font_size: 54,
+     font_variant: Black, color: "#151222", position: [238, 94]}
+  - {type: text, text: "Live quartet · Doors 20:30", font_path: ../tests/data/resources/noto_sans_jp.ttf,
+     font_size: 13, font_variant: Medium, color: "#151222", position: [244, 242]}
+  - {type: text, text: "ADMIT ONE", font_path: ../tests/data/resources/noto_sans_jp.ttf, font_size: 13,
+     font_variant: Bold, letter_spacing: 3, color: "#151222", position: [128, 180], anchor: center, rotation: 90}
