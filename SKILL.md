@@ -114,7 +114,7 @@ The line is drawn diagonally inside the rectangle given by `position`: `[x1, y1,
 | ----------- | ------- | --------------------------------------------------------------------- |
 | `position`  | –       | `[x1, y1, x2, y2]`: the two corners of the line's bounding rectangle. |
 | `thickness` | `1`     | Line width in pixels.                                                 |
-| `color`     | –       | Line color, plain or gradient.                                        |
+| `color`     | –       | Required. Line color, plain or gradient.                              |
 
 `anchor` and `relative_to` work as for other elements, using the line's bounding box. With `relative_to`, both corners move by the same offset.
 

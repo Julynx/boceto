@@ -106,7 +106,7 @@ SPECS_FOR_TYPE: dict[str, dict[str, Any]] = {
     } | SHAPE_COLOR_KEYS,
     "line": {
         "?*thickness": "<?int>",
-        "?*color": ["<?int>"],
+        "*color": ["<?int>"],
     },
 }
 

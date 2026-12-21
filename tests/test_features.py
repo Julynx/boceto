@@ -393,6 +393,20 @@ def test_line_anchor_positions_the_bounding_box():
     assert abs((bbox[1] + bbox[3]) / 2 - 100) <= 1
 
 
+def test_line_requires_color():
+    """Lines fail validation when color is missing."""
+    spec = {
+        "width": 100,
+        "height": 100,
+        "elements": [{"type": "line", "position": [0, 0, 10, 10]}],
+    }
+    with pytest.raises(
+        ValueError,
+        match=re.escape("Validation error at 'color': missing value for key 'color'"),
+    ):
+        boceto.render_card(spec)
+
+
 def test_malformed_values_raise_validation_errors():
     """Malformed geometry and colors surface as jval validation errors."""
     cases = [
@@ -417,7 +431,7 @@ def test_malformed_values_raise_validation_errors():
             "Validation error at 'points[0]': expected a list",
         ),
         (
-            {"type": "line", "position": [1, 2, 3]},
+            {"type": "line", "position": [1, 2, 3], "color": "black"},
             "Validation error at 'position': expected 4 values",
         ),
         (
@@ -716,6 +730,12 @@ def test_schema_cli_prints_json_schema():
         "regular-polygon",
         "rectangle",
     }
+    line_schema = next(
+        element_schema
+        for element_schema in element_schemas
+        if element_schema["properties"]["type"]["enum"] == ["line"]
+    )
+    assert "color" in line_schema["required"]
 
 
 def test_unknown_filter_fails_loudly():
