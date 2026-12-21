@@ -12,13 +12,17 @@ The showcase above is rendered from [docs/showcase.yaml](docs/showcase.yaml). Th
 
 We compared boceto against an HTML + CSS rendering workflow on Playwright (Chromium) across [10 realistic designs](benchmarks/designs); here are the results:
 
+<br>
+
 ![boceto vs Playwright (HTML+CSS) benchmark: 2.4x faster, 11.1x less memory, 1.9x smaller source, 11% fewer tokens, 1.44x smaller PNG output, 27x smaller install](benchmarks/comparison.png)
 
-<sup>This diagram was rendered using <em>boceto</em>.</sup>
+<div align="center"><sup><em>This diagram was rendered using boceto</em>.</sup></div>
+
+<br>
 
 The HTML + CSS combo is very powerful and flexible for interactive designs and applications. However, you cannot render HTML directly into an image; for that you need to spawn a browser, pass the files for it to render, and capture the output.
 
-For rendering static designs as images, boceto was found to be faster (2.4x), lighter (11.1x less memory, 1.9x smaller source, 27x smaller install footprint), and more secure.
+For rendering static designs as images, boceto was found to be faster (2.4x), lighter (11.1x less memory, 1.9x smaller source, 27x smaller install), and more secure.
 
 ## Installation
 
