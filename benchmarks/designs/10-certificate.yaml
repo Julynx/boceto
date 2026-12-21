@@ -1,0 +1,20 @@
+width: 760
+height: 540
+background_color: "#f3ede1"
+elements:
+  - {type: "rectangle", size: [712, 492], position: [24, 24], color: "#fffdf8", corner_radius: 8, outline_color: "#1f3d36", outline_width: 2}
+  - {type: "rectangle", size: [696, 476], position: [32, 32], corner_radius: 4, outline_color: "#c9a227", outline_width: 1}
+  - {type: "text", text: "CERTIFICATE OF ACHIEVEMENT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 13, letter_spacing: 5, color: "#c9a227", position: [380, 64], anchor: "top-center"}
+  - {type: "text", text: "This certifies that", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 15, color: "#65736d", position: [380, 112], anchor: "top-center"}
+  - {type: "text", text: "Jordan Rivera", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 52, color: "#1f3d36", position: [380, 148], anchor: "top-center"}
+  - {type: "line", position: [250, 236, 510, 236], thickness: 1, color: "#c9a227"}
+  - {type: "text", text: "For completing the 2026 Community Leadership Program with distinction, dedication and lasting impact.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 14, color: "#4f5d57", position: [380, 268], anchor: "top-center", width: 500, align: "center", line_spacing: 6}
+  - {type: "line", position: [100, 408, 280, 408], thickness: 1, color: "#65736d"}
+  - {type: "line", position: [480, 408, 660, 408], thickness: 1, color: "#65736d"}
+  - {type: "text", text: "DR. AMARA OKAFOR", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 10, letter_spacing: 1, color: "#1f3d36", position: [190, 420], anchor: "top-center"}
+  - {type: "text", text: "PROGRAM DIRECTOR", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 8, letter_spacing: 1, color: "#7d8a84", position: [190, 438], anchor: "top-center"}
+  - {type: "text", text: "OCTOBER 2026", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 10, letter_spacing: 1, color: "#1f3d36", position: [570, 420], anchor: "top-center"}
+  - {type: "text", text: "DATE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 8, letter_spacing: 1, color: "#7d8a84", position: [570, 438], anchor: "top-center"}
+  - {type: "circle", radius: 34, position: [346, 378], color: {gradient: "radial", from: "#f6d77a", to: "#b8862b"}}
+  - {type: "circle", radius: 24, position: [356, 388], color: "#1f3d36"}
+  - {type: "text", text: "2026", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 9, letter_spacing: 1, color: "#f6d77a", position: [380, 412], anchor: "center"}

@@ -1,0 +1,300 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-21T13:28:38.869052+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.7",
+    "timed_runs": 7,
+    "memory_runs": 3,
+    "tokenizer": "o200k_base",
+    "skill_file": "SKILL.md",
+    "skill_tokens": 2918
+  },
+  "designs": [
+    {
+      "slug": "01-boarding-pass",
+      "width": 680,
+      "height": 320,
+      "boceto": {
+        "files": 1,
+        "bytes": 6268,
+        "chars": 6266,
+        "lines": 53,
+        "tokens": 2252,
+        "time_median_ms": 795.1,
+        "memory_median_mb": 57.6,
+        "output_bytes": 31610
+      },
+      "html": {
+        "files": 3,
+        "bytes": 6060,
+        "chars": 6058,
+        "lines": 142,
+        "tokens": 1789,
+        "time_median_ms": 1458.5,
+        "memory_median_mb": 610.1,
+        "output_bytes": 79024
+      }
+    },
+    {
+      "slug": "02-real-estate-listing",
+      "width": 480,
+      "height": 600,
+      "boceto": {
+        "files": 1,
+        "bytes": 3082,
+        "chars": 3082,
+        "lines": 23,
+        "tokens": 1050,
+        "time_median_ms": 581.9,
+        "memory_median_mb": 68.1,
+        "output_bytes": 203004
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5444,
+        "chars": 5444,
+        "lines": 130,
+        "tokens": 1575,
+        "time_median_ms": 1499.9,
+        "memory_median_mb": 609.6,
+        "output_bytes": 180621
+      }
+    },
+    {
+      "slug": "03-coffee-label",
+      "width": 420,
+      "height": 560,
+      "boceto": {
+        "files": 1,
+        "bytes": 2972,
+        "chars": 2970,
+        "lines": 23,
+        "tokens": 1031,
+        "time_median_ms": 620.8,
+        "memory_median_mb": 51.2,
+        "output_bytes": 15290
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5444,
+        "chars": 5442,
+        "lines": 126,
+        "tokens": 1617,
+        "time_median_ms": 1422.2,
+        "memory_median_mb": 614.2,
+        "output_bytes": 23149
+      }
+    },
+    {
+      "slug": "04-conference-badge",
+      "width": 400,
+      "height": 620,
+      "boceto": {
+        "files": 1,
+        "bytes": 2841,
+        "chars": 2840,
+        "lines": 21,
+        "tokens": 971,
+        "time_median_ms": 590.7,
+        "memory_median_mb": 49.9,
+        "output_bytes": 30745
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5337,
+        "chars": 5336,
+        "lines": 128,
+        "tokens": 1581,
+        "time_median_ms": 1491.7,
+        "memory_median_mb": 607.5,
+        "output_bytes": 45130
+      }
+    },
+    {
+      "slug": "05-music-poster",
+      "width": 540,
+      "height": 760,
+      "boceto": {
+        "files": 1,
+        "bytes": 2482,
+        "chars": 2478,
+        "lines": 18,
+        "tokens": 846,
+        "time_median_ms": 1059.1,
+        "memory_median_mb": 79.9,
+        "output_bytes": 30679
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5149,
+        "chars": 5145,
+        "lines": 119,
+        "tokens": 1536,
+        "time_median_ms": 1433.8,
+        "memory_median_mb": 607.3,
+        "output_bytes": 53438
+      }
+    },
+    {
+      "slug": "06-product-launch",
+      "width": 600,
+      "height": 600,
+      "boceto": {
+        "files": 1,
+        "bytes": 2542,
+        "chars": 2540,
+        "lines": 19,
+        "tokens": 880,
+        "time_median_ms": 621.8,
+        "memory_median_mb": 51.3,
+        "output_bytes": 67376
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5051,
+        "chars": 5049,
+        "lines": 114,
+        "tokens": 1487,
+        "time_median_ms": 1475.2,
+        "memory_median_mb": 603.0,
+        "output_bytes": 83163
+      }
+    },
+    {
+      "slug": "07-cafe-menu",
+      "width": 480,
+      "height": 680,
+      "boceto": {
+        "files": 1,
+        "bytes": 3855,
+        "chars": 3849,
+        "lines": 26,
+        "tokens": 1317,
+        "time_median_ms": 530.3,
+        "memory_median_mb": 52.1,
+        "output_bytes": 38398
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5651,
+        "chars": 5645,
+        "lines": 125,
+        "tokens": 1711,
+        "time_median_ms": 1455.2,
+        "memory_median_mb": 602.1,
+        "output_bytes": 44955
+      }
+    },
+    {
+      "slug": "08-membership-card",
+      "width": 640,
+      "height": 400,
+      "boceto": {
+        "files": 1,
+        "bytes": 2744,
+        "chars": 2744,
+        "lines": 22,
+        "tokens": 982,
+        "time_median_ms": 846.6,
+        "memory_median_mb": 61.6,
+        "output_bytes": 35418
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5410,
+        "chars": 5410,
+        "lines": 129,
+        "tokens": 1613,
+        "time_median_ms": 1479.7,
+        "memory_median_mb": 608.8,
+        "output_bytes": 80643
+      }
+    },
+    {
+      "slug": "09-podcast-cover",
+      "width": 600,
+      "height": 600,
+      "boceto": {
+        "files": 1,
+        "bytes": 3033,
+        "chars": 3033,
+        "lines": 30,
+        "tokens": 1130,
+        "time_median_ms": 995.8,
+        "memory_median_mb": 75.5,
+        "output_bytes": 52118
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5526,
+        "chars": 5526,
+        "lines": 116,
+        "tokens": 1633,
+        "time_median_ms": 1492.1,
+        "memory_median_mb": 616.9,
+        "output_bytes": 140712
+      }
+    },
+    {
+      "slug": "10-certificate",
+      "width": 760,
+      "height": 540,
+      "boceto": {
+        "files": 1,
+        "bytes": 2888,
+        "chars": 2888,
+        "lines": 21,
+        "tokens": 973,
+        "time_median_ms": 493.8,
+        "memory_median_mb": 49.7,
+        "output_bytes": 24917
+      },
+      "html": {
+        "files": 3,
+        "bytes": 5491,
+        "chars": 5491,
+        "lines": 123,
+        "tokens": 1596,
+        "time_median_ms": 1443.4,
+        "memory_median_mb": 600.6,
+        "output_bytes": 31688
+      }
+    }
+  ],
+  "summary": {
+    "skill_tokens": 2918,
+    "boceto": {
+      "bytes": 32707,
+      "chars": 32690,
+      "lines": 256,
+      "tokens": 11432,
+      "time_median_ms": 621.3,
+      "mean_time_ms": 713.59,
+      "memory_median_mb": 54.85,
+      "mean_memory_mb": 59.69,
+      "output_bytes": 529555,
+      "tokens_with_skill": 14350
+    },
+    "html": {
+      "bytes": 54563,
+      "chars": 54546,
+      "lines": 1252,
+      "tokens": 16138,
+      "time_median_ms": 1466.85,
+      "mean_time_ms": 1465.17,
+      "memory_median_mb": 608.15,
+      "mean_memory_mb": 608.01,
+      "output_bytes": 762523
+    },
+    "ratios": {
+      "bytes": 1.67,
+      "chars": 1.67,
+      "tokens": 1.41,
+      "time_median": 2.36,
+      "memory_median": 11.09,
+      "output_bytes": 1.44,
+      "tokens_with_skill": 1.12
+    }
+  }
+}

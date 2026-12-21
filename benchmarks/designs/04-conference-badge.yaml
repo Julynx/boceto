@@ -1,0 +1,20 @@
+width: 400
+height: 620
+background_color: "#dfe5ee"
+elements:
+  - {type: "rectangle", size: [360, 560], position: [20, 40], color: "#ffffff", corner_radius: 24, shadow: {offset: [0, 8], blur: 24, color: "#1c2b3a33"}}
+  - {type: "rectangle", size: [360, 150], position: [20, 40], color: {gradient: "linear", from: "#27324f", to: "#3f5b8c", angle: 45}, corner_radius: 24, corners: [true, true, false, false]}
+  - {type: "rectangle", size: [92, 16], position: [154, 60], color: "#101827", corner_radius: 8}
+  - {type: "text", text: "NORTHSTAR SUMMIT 2026", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 11, letter_spacing: 2, color: "#cbd6ee", position: [200, 98], anchor: "top-center"}
+  - {type: "circle", radius: 63, position: [137, 167], color: "#ffffff"}
+  - {type: "circle", radius: 58, position: [142, 172], color: {gradient: "radial", from: "#f6c344", to: "#df7b32"}}
+  - {type: "text", text: "MC", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 40, color: "#1a2238", position: [200, 230], anchor: "center"}
+  - {type: "text", text: "Maya Chen", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 30, color: "#152033", position: [200, 314], anchor: "top-center"}
+  - {type: "text", text: "Staff Engineer", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 15, color: "#3e5a88", position: [200, 356], anchor: "top-center"}
+  - {type: "text", text: "Northstar Labs", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 12, letter_spacing: 1, color: "#73819a", position: [200, 382], anchor: "top-center"}
+  - {type: "line", position: [64, 416, 336, 416], thickness: 1, color: "#dfe5ee"}
+  - {type: "text", text: "ATTENDEE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 8, letter_spacing: 2, color: "#8b98ad", position: [64, 432]}
+  - {type: "text", text: "#0428", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 20, color: "#1a2238", position: [64, 446]}
+  - {type: "text", text: "PASS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 8, letter_spacing: 2, color: "#8b98ad", position: [250, 432]}
+  - {type: "text", text: "ALL ACCESS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#1a2238", position: [250, 448]}
+  - {type: "text", text: "SCAN AT DOOR · 09:00", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#8b98ad", position: [200, 534], anchor: "center"}

@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 480px;
+  height: 600px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #f3efe8;
+}
+
+.card { position: relative; width: 480px; height: 600px; background: #f3efe8; }
+.listing { position: absolute; left: 20px; top: 20px; width: 440px; height: 560px; background: #fff; border-radius: 24px; box-shadow: 0 10px 24px rgba(0, 0, 0, .19); overflow: hidden; }
+.photo { position: relative; }
+.photo img { display: block; width: 440px; height: 248px; object-fit: cover; border-radius: 22px; }
+.badge { position: absolute; left: 20px; top: 20px; width: 128px; height: 30px; border-radius: 15px; background: rgba(255, 255, 255, .93); color: #1f4b3f; font-size: 11px; font-weight: 700; letter-spacing: 1px; display: grid; place-items: center; }
+.body { padding: 20px 28px 0; }
+h1 { margin: 0; color: #13231f; font-size: 32px; line-height: 1.1; }
+.address { margin: 8px 0 0; color: #4d5b56; font-size: 14px; font-weight: 500; }
+hr { border: 0; border-top: 1px solid #dfe4df; margin: 20px 0 16px; }
+.specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.specs div { border-left: 1px solid #dfe4df; padding-left: 18px; }
+.specs div:first-child { border-left: 0; padding-left: 0; }
+.specs b { display: block; color: #13231f; font-size: 22px; line-height: 1.15; }
+.specs small { display: block; color: #7b8a84; font-size: 9px; font-weight: 600; letter-spacing: 1px; margin-top: 4px; }
+.desc { margin: 22px 0 0; color: #5c6b65; font-size: 12px; line-height: 1.55; }
+.cta { position: absolute; left: 28px; right: 28px; bottom: 18px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 2px; background: linear-gradient(180deg, #1d4238, #2e6a57); }

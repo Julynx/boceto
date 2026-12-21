@@ -1,0 +1,38 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 640px;
+  height: 400px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #080b10;
+}
+
+.card { position: relative; width: 640px; height: 400px; background: #080b10; }
+.member { position: absolute; inset: 20px; border-radius: 26px; overflow: hidden; background: linear-gradient(135deg, #141a22, #262d38); padding: 28px 32px; }
+.glow { position: absolute; left: 390px; top: 160px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 162, 39, .27), transparent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
+h1 { margin: 0; color: #f2d388; font-size: 18px; font-weight: 900; letter-spacing: 4px; line-height: 1.1; }
+header p { margin: 4px 0 0; color: #9aa3b2; font-size: 8px; font-weight: 600; letter-spacing: 3px; }
+.tier { width: 116px; height: 28px; border-radius: 14px; background: #f2d388; color: #171b22; font-size: 9px; font-weight: 900; letter-spacing: 2px; display: grid; place-items: center; }
+.chip { position: relative; margin-top: 52px; width: 54px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #e8d08a, #b8913d); }
+.chip i { position: absolute; left: 12px; height: 2px; background: #8a6b2a; }
+.chip i:nth-child(1) { top: 15px; width: 30px; }
+.chip i:nth-child(2) { top: 25px; width: 20px; }
+.chip i:nth-child(3) { top: 35px; width: 12px; }
+hr { border: 0; border-top: 1px solid rgba(255, 255, 255, .12); margin: 34px 0 16px; }
+h2 { margin: 0; color: #fff; font-size: 24px; font-weight: 700; letter-spacing: 2px; line-height: 1.2; }
+.number { margin: 12px 0 0; color: #d8dee9; font-size: 16px; font-weight: 500; letter-spacing: 3px; }
+.meta { display: flex; gap: 46px; margin: 24px 0 0; }
+.meta dt { color: #8b94a3; font-size: 8px; font-weight: 600; letter-spacing: 2px; }
+.meta dd { margin: 4px 0 0; color: #f5f7fa; font-size: 13px; font-weight: 700; letter-spacing: 1px; }

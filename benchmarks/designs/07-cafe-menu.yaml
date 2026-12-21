@@ -1,0 +1,25 @@
+width: 480
+height: 680
+background_color: "#efe2cc"
+elements:
+  - {type: "rectangle", size: [432, 632], position: [24, 24], color: "#fffaf0", corner_radius: 18, shadow: {offset: [0, 6], blur: 18, color: "#3d2c1a26"}}
+  - {type: "text", text: "BLUE DOOR CAFE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 14, letter_spacing: 4, color: "#1f4b3f", position: [240, 56], anchor: "top-center"}
+  - {type: "text", text: "Today's Special", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "ExtraBold", font_size: 36, color: "#2c2118", position: [240, 86], anchor: "top-center"}
+  - {type: "line", position: [144, 146, 224, 146], thickness: 1, color: "#c9a86a"}
+  - {type: "circle", radius: 3, position: [237, 143], color: "#c9a86a"}
+  - {type: "line", position: [256, 146, 336, 146], thickness: 1, color: "#c9a86a"}
+  - {type: "text", text: "Roasted Tomato Tartine", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#2c2118", position: [56, 176]}
+  - {type: "text", text: "$14", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#1f4b3f", position: [424, 176], anchor: "top-right"}
+  - {type: "text", text: "Sourdough, whipped ricotta, basil oil and arugula.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 11, color: "#6f6354", position: [56, 206], width: 330, line_spacing: 4}
+  - {type: "text", text: "Charred Corn Chowder", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#2c2118", position: [56, 262]}
+  - {type: "text", text: "$11", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#1f4b3f", position: [424, 262], anchor: "top-right"}
+  - {type: "text", text: "Sweet corn, smoked paprika, cream and chives.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 11, color: "#6f6354", position: [56, 292], width: 330, line_spacing: 4}
+  - {type: "text", text: "Brown Butter Apple Cake", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#2c2118", position: [56, 348]}
+  - {type: "text", text: "$9", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 19, color: "#1f4b3f", position: [424, 348], anchor: "top-right"}
+  - {type: "text", text: "Warm spiced cake with crème fraîche.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 11, color: "#6f6354", position: [56, 378], width: 330, line_spacing: 4}
+  - {type: "line", position: [56, 436, 424, 436], thickness: 1, color: "#e4d8c2"}
+  - {type: "text", text: "SIDES", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 10, letter_spacing: 3, color: "#a07a3f", position: [56, 456]}
+  - {type: "text", text: "Herb fries · $6\nLittle gem salad · $8\nSoup of the day · $7", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 12, color: "#4a3f33", position: [56, 478], line_spacing: 6}
+  - {type: "circle", radius: 44, position: [346, 512], color: "#1f4b3f"}
+  - {type: "text", text: "UNTIL\n3 PM", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 10, letter_spacing: 1, color: "#fffaf0", position: [390, 556], anchor: "center", align: "center", line_spacing: 2}
+  - {type: "text", text: "Blue Door Cafe · 18 Market Street", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 9, letter_spacing: 1, color: "#8b7a65", position: [240, 628], anchor: "top-center"}

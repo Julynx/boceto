@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 480px;
+  height: 680px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #efe2cc;
+}
+
+.card { position: relative; width: 480px; height: 680px; background: #efe2cc; }
+.menu { position: absolute; left: 24px; top: 24px; width: 432px; height: 632px; padding: 28px 32px; border-radius: 18px; background: #fffaf0; box-shadow: 0 6px 18px rgba(61, 44, 26, .15); text-align: center; }
+.cafe { margin: 0; color: #1f4b3f; font-size: 14px; font-weight: 700; letter-spacing: 4px; }
+h1 { margin: 8px 0 0; color: #2c2118; font-size: 36px; font-weight: 800; line-height: 1.15; }
+.ornament { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 16px; }
+.ornament hr { width: 80px; border: 0; border-top: 1px solid #c9a86a; margin: 0; }
+.ornament i { width: 6px; height: 6px; border-radius: 50%; background: #c9a86a; }
+.item { text-align: left; margin-bottom: 22px; }
+.item h2 { display: flex; justify-content: space-between; margin: 0; color: #2c2118; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item h2 b { color: #1f4b3f; }
+.item p { margin: 6px 0 0; max-width: 330px; color: #6f6354; font-size: 11px; line-height: 1.45; }
+.divider { border: 0; border-top: 1px solid #e4d8c2; margin: 0 0 16px; }
+h3 { margin: 0; text-align: left; color: #a07a3f; font-size: 10px; font-weight: 700; letter-spacing: 3px; }
+.sides { margin: 8px 0 0; text-align: left; color: #4a3f33; font-size: 12px; font-weight: 500; line-height: 1.85; }
+.stamp { position: absolute; left: 346px; top: 512px; width: 88px; height: 88px; border-radius: 50%; background: #1f4b3f; color: #fffaf0; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.35; display: grid; place-items: center; }
+.address { position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; color: #8b7a65; font-size: 9px; font-weight: 500; letter-spacing: 1px; }

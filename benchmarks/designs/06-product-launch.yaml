@@ -1,0 +1,18 @@
+width: 600
+height: 600
+background_color: "#0c0d12"
+elements:
+  - {type: "circle", radius: 196, position: [104, 24], outline_color: "#ffffff0d", outline_width: 1}
+  - {type: "circle", radius: 175, position: [125, 45], outline_color: "#ffffff1a", outline_width: 1}
+  - {type: "circle", radius: 140, position: [160, 80], color: {gradient: "radial", from: "#ffe9a8", to: "#e0472f"}, shadow: {offset: [0, 28], blur: 50, color: "#ff6a3d66"}}
+  - {type: "text", text: "INTRODUCING", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 11, letter_spacing: 4, color: "#a7b0c0", position: [300, 36], anchor: "top-center"}
+  - {type: "text", text: "LUMEN 2", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 54, letter_spacing: 2, color: "#ffffff", position: [300, 348], anchor: "top-center"}
+  - {type: "text", text: "The quietest speaker yet.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 19, color: "#d5dae3", position: [300, 420], anchor: "top-center"}
+  - {type: "rectangle", size: [126, 36], position: [72, 472], color: "#1b1e27", corner_radius: 18, outline_color: "#2a2f3d", outline_width: 1}
+  - {type: "rectangle", size: [126, 36], position: [237, 472], color: "#1b1e27", corner_radius: 18, outline_color: "#2a2f3d", outline_width: 1}
+  - {type: "rectangle", size: [126, 36], position: [402, 472], color: "#1b1e27", corner_radius: 18, outline_color: "#2a2f3d", outline_width: 1}
+  - {type: "text", text: "24H BATTERY", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#e8ebf2", position: [135, 490], anchor: "center"}
+  - {type: "text", text: "360° SOUND", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#e8ebf2", position: [300, 490], anchor: "center"}
+  - {type: "text", text: "IP67 RATED", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#e8ebf2", position: [465, 490], anchor: "center"}
+  - {type: "rectangle", size: [220, 42], position: [190, 536], color: "#ffffff", corner_radius: 21}
+  - {type: "text", text: "PRE-ORDER · $129", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 11, letter_spacing: 2, color: "#0c0d12", position: [300, 557], anchor: "center"}

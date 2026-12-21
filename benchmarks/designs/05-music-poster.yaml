@@ -1,0 +1,17 @@
+width: 540
+height: 760
+background_color: "#12081f"
+elements:
+  - {type: "rectangle", size: [540, 760], position: [0, 0], color: {gradient: "linear", from: "#1a0c38", to: "#4a1145", angle: 0}}
+  - {type: "circle", radius: 170, position: [360, 30], color: "#ff6b6b33"}
+  - {type: "circle", radius: 130, position: [70, 210], outline_color: "#ffd16640", outline_width: 2}
+  - {type: "text", text: "RIVERSIDE ARTS PRESENTS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 10, letter_spacing: 3, color: "#f0b3c8", position: [270, 36], anchor: "top-center"}
+  - {type: "text", text: "NEON\nHARBOR", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 82, color: "#fff0da", position: [270, 86], anchor: "top-center", align: "center"}
+  - {type: "text", text: "LIVE IN CONCERT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 15, letter_spacing: 4, color: "#ffd166", position: [270, 316], anchor: "top-center"}
+  - {type: "text", text: "FRI 24 OCT · 8:00 PM", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 21, letter_spacing: 2, color: "#ffffff", position: [270, 348], anchor: "top-center"}
+  - {type: "text", text: "THE FOUNDRY · DOORS 7 PM", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 11, letter_spacing: 2, color: "#e3a6be", position: [270, 382], anchor: "top-center"}
+  - {type: "line", position: [80, 424, 460, 424], thickness: 1, color: "#ffffff44"}
+  - {type: "text", text: "WITH SPECIAL GUESTS\nMIRA VALE · LOW TIDE · KOA", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 12, letter_spacing: 2, color: "#f6dce8", position: [270, 446], anchor: "top-center", align: "center", line_spacing: 8}
+  - {type: "rectangle", size: [200, 42], position: [170, 640], color: "#ffd166", corner_radius: 21}
+  - {type: "text", text: "TICKETS FROM $28", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 12, letter_spacing: 2, color: "#2a0e37", position: [270, 661], anchor: "center"}
+  - {type: "text", text: "NEONHARBOR.LIVE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 3, color: "#d596b3", position: [270, 714], anchor: "top-center"}

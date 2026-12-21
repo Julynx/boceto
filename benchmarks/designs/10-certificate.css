@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 760px;
+  height: 540px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #f3ede1;
+}
+
+.card { position: relative; width: 760px; height: 540px; background: #f3ede1; text-align: center; }
+.sheet { position: absolute; left: 24px; top: 24px; width: 712px; height: 492px; border: 2px solid #1f3d36; border-radius: 8px; background: #fffdf8; }
+.inner { position: absolute; inset: 8px; border: 1px solid #c9a227; border-radius: 4px; }
+.eyebrow { position: absolute; left: 0; right: 0; top: 60px; margin: 0; color: #c9a227; font-size: 13px; font-weight: 700; letter-spacing: 5px; }
+.lead { position: absolute; left: 0; right: 0; top: 108px; margin: 0; color: #65736d; font-size: 15px; }
+h1 { position: absolute; left: 0; right: 0; top: 138px; margin: 0; color: #1f3d36; font-size: 52px; line-height: 1.15; font-weight: 900; }
+.name-rule { position: absolute; left: 250px; top: 236px; width: 260px; border: 0; border-top: 1px solid #c9a227; margin: 0; }
+.body { position: absolute; left: 130px; top: 264px; width: 500px; margin: 0; color: #4f5d57; font-size: 14px; line-height: 1.5; }
+.sign { position: absolute; top: 408px; width: 180px; }
+.sign.left { left: 100px; }
+.sign.right { left: 480px; }
+.sign hr { border: 0; border-top: 1px solid #65736d; margin: 0 0 10px; }
+.sign strong { display: block; color: #1f3d36; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.sign small { display: block; margin-top: 4px; color: #7d8a84; font-size: 8px; font-weight: 500; letter-spacing: 1px; }
+.seal { position: absolute; left: 346px; top: 378px; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #f6d77a, #b8862b); display: grid; place-items: center; }
+.seal span { width: 48px; height: 48px; border-radius: 50%; background: #1f3d36; color: #f6d77a; font-size: 9px; font-weight: 900; letter-spacing: 1px; display: grid; place-items: center; }

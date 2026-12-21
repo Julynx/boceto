@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 680px;
+  height: 320px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #08131f;
+}
+
+.card { position: relative; width: 680px; height: 320px; background: #08131f; }
+.pass { position: absolute; inset: 20px; padding: 24px 28px; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #0d2137, #15526b); color: #fff; }
+.glow { position: absolute; left: 504px; top: 140px; width: 128px; height: 128px; border-radius: 50%; background: rgba(27, 127, 150, .25); }
+.brand { display: flex; align-items: center; gap: 12px; position: relative; }
+.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f6c344; color: #08131f; font-size: 14px; font-weight: 900; }
+h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 2px; line-height: 1.2; }
+.brand p { margin: 2px 0 0; font-size: 9px; font-weight: 500; letter-spacing: 2px; color: #9fc5d4; }
+.rule { border: 0; border-top: 1px solid rgba(255, 255, 255, .2); margin: 12px 0 14px; }
+.rule.bottom { margin: 12px 0 12px; }
+.route { display: flex; align-items: flex-start; gap: 16px; position: relative; }
+small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #8fc0cf; }
+.port strong { display: block; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+.arrow { color: #f6c344; font-size: 28px; line-height: 1; margin-top: 24px; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); gap: 14px 28px; margin: 0 0 0 auto; }
+.facts dt { font-size: 9px; font-weight: 600; color: #8fc0cf; }
+.facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.1; }
+.facts div:last-child dd { font-size: 11px; }
+.footer { display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
+.footer strong { display: block; font-size: 15px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+.barcode { width: 122px; height: 42px; background: repeating-linear-gradient(90deg, #dceef5 0 3px, transparent 3px 6px, #dceef5 6px 8px, transparent 8px 12px); }

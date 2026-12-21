@@ -1,0 +1,33 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 600px;
+  height: 600px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #0b1220;
+}
+
+.card { position: relative; width: 600px; height: 600px; overflow: hidden; background: linear-gradient(135deg, #0b1220, #16324f); }
+.ring { position: absolute; border-radius: 50%; border: 2px solid rgba(77, 208, 225, .2); }
+.r1 { left: 280px; top: 20px; width: 300px; height: 300px; }
+.r2 { left: 320px; top: 60px; width: 220px; height: 220px; border-color: rgba(77, 208, 225, .33); }
+.r3 { left: 360px; top: 100px; width: 140px; height: 140px; border-color: rgba(77, 208, 225, .53); }
+.orb { position: absolute; left: 400px; top: 140px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #7ef0ff, #1b6f8a); }
+.show { position: absolute; left: 52px; top: 48px; margin: 0; color: #7ef0ff; font-size: 15px; font-weight: 900; letter-spacing: 5px; }
+.episode { position: absolute; left: 52px; top: 90px; width: 104px; height: 30px; border-radius: 15px; background: #7ef0ff; color: #0b1220; font-size: 10px; font-weight: 700; letter-spacing: 1px; display: grid; place-items: center; }
+h1 { position: absolute; left: 52px; top: 142px; margin: 0; color: #fff; font-size: 56px; line-height: 1.08; font-weight: 900; }
+.summary { position: absolute; left: 52px; top: 334px; margin: 0; color: #c6d4e6; font-size: 15px; line-height: 1.75; }
+.wave { position: absolute; left: 60px; top: 450px; width: 474px; height: 100px; display: flex; align-items: center; justify-content: space-between; }
+.wave i { width: 5px; background: #7ef0ff; border-radius: 1px; }
+.schedule { position: absolute; left: 52px; top: 570px; margin: 0; color: #8fa3bd; font-size: 9px; font-weight: 600; letter-spacing: 2px; }

@@ -1,0 +1,22 @@
+width: 420
+height: 560
+background_color: "#f2e7d5"
+elements:
+  - {type: "rectangle", size: [420, 230], position: [0, 0], color: {gradient: "linear", from: "#143c32", to: "#0a241f", angle: 0}}
+  - {type: "circle", radius: 42, position: [168, 46], color: "#e8b34a"}
+  - {type: "ellipse", size: [260, 90], position: [-40, 140], color: "#1d4a3e"}
+  - {type: "ellipse", size: [280, 95], position: [190, 135], color: "#25574a"}
+  - {type: "text", text: "ALDER ROASTERS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 12, letter_spacing: 3, color: "#f2e7d5", position: [210, 26], anchor: "top-center"}
+  - {type: "text", text: "SMALL BATCH COFFEE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 8, letter_spacing: 2, color: "#d7c8a4", position: [210, 204], anchor: "top-center"}
+  - {type: "text", text: "ETHIOPIA", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 34, letter_spacing: 2, color: "#16382f", position: [210, 256], anchor: "top-center"}
+  - {type: "text", text: "GUJI · NATURAL", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 15, letter_spacing: 2, color: "#b07a24", position: [210, 306], anchor: "top-center"}
+  - {type: "line", position: [120, 342, 300, 342], thickness: 1, color: "#cdbfa5"}
+  - {type: "text", text: "Jasmine, peach and honey with a bright citrus finish.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 13, color: "#48564f", position: [210, 358], anchor: "top-center", width: 300, align: "center", line_spacing: 5}
+  - {type: "rectangle", size: [96, 28], position: [36, 432], color: "#e4d6bc", corner_radius: 14}
+  - {type: "rectangle", size: [96, 28], position: [162, 432], color: "#e4d6bc", corner_radius: 14}
+  - {type: "rectangle", size: [96, 28], position: [288, 432], color: "#e4d6bc", corner_radius: 14}
+  - {type: "text", text: "JASMINE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#405248", position: [84, 446], anchor: "center"}
+  - {type: "text", text: "PEACH", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#405248", position: [210, 446], anchor: "center"}
+  - {type: "text", text: "HONEY", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 9, letter_spacing: 1, color: "#405248", position: [336, 446], anchor: "center"}
+  - {type: "rectangle", size: [420, 54], position: [0, 506], color: "#143c32"}
+  - {type: "text", text: "ROASTED IN PORTLAND · 250 G", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#f2e7d5", position: [210, 533], anchor: "center"}

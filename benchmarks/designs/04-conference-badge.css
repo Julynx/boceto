@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 400px;
+  height: 620px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #dfe5ee;
+}
+
+.card { position: relative; width: 400px; height: 620px; background: #dfe5ee; }
+.badge { position: absolute; left: 20px; top: 40px; width: 360px; height: 560px; border-radius: 24px; background: #fff; box-shadow: 0 8px 24px rgba(28, 43, 58, .2); text-align: center; }
+.top { position: relative; height: 150px; border-radius: 24px 24px 0 0; background: linear-gradient(135deg, #27324f, #3f5b8c); }
+.slot { position: absolute; left: 134px; top: 20px; width: 92px; height: 16px; border-radius: 8px; background: #101827; }
+.top p { position: absolute; left: 0; right: 0; top: 52px; margin: 0; color: #cbd6ee; font-size: 11px; font-weight: 600; letter-spacing: 2px; }
+.avatar { position: absolute; left: 50%; top: 127px; width: 126px; height: 126px; margin-left: -63px; border-radius: 50%; border: 5px solid #fff; background: radial-gradient(circle, #f6c344, #df7b32); display: grid; place-items: center; color: #1a2238; font-size: 40px; font-weight: 900; }
+h1 { margin: 120px 0 0; color: #152033; font-size: 30px; line-height: 1.1; }
+.role { margin: 10px 0 0; color: #3e5a88; font-size: 15px; font-weight: 500; }
+.company { margin: 6px 0 0; color: #73819a; font-size: 12px; letter-spacing: 1px; }
+hr { border: 0; border-top: 1px solid #dfe5ee; margin: 18px 64px 16px; }
+.fields { display: flex; margin: 0 0 0 64px; text-align: left; }
+.fields div { width: 170px; }
+.fields dt { color: #8b98ad; font-size: 8px; font-weight: 600; letter-spacing: 2px; }
+.fields dd { margin: 4px 0 0; color: #1a2238; font-size: 20px; font-weight: 700; }
+.fields div + div dd { font-size: 16px; padding-top: 3px; }
+.scan { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; color: #8b98ad; font-size: 9px; font-weight: 600; letter-spacing: 2px; }

@@ -1,0 +1,52 @@
+width: 680
+height: 320
+background_color: "#08131f"
+elements:
+  - {type: "rectangle", size: [640, 280], position: [20, 20], color: {gradient: "linear", from: "#0d2137", to: "#15526b", angle: 45}, corner_radius: 20}
+  - {type: "circle", radius: 64, position: [524, 160], color: "#1b7f9640"}
+  - {type: "circle", radius: 18, position: [44, 42], color: "#f6c344"}
+  - {type: "text", text: "AV", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 14, color: "#08131f", position: [62, 60], anchor: "center"}
+  - {type: "text", text: "AVENIR AIR", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 14, letter_spacing: 2, color: "#ffffff", position: [88, 45]}
+  - {type: "text", text: "BOARDING PASS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 9, letter_spacing: 2, color: "#9fc5d4", position: [88, 65]}
+  - {type: "line", position: [48, 96, 632, 96], thickness: 1, color: "#ffffff33"}
+  - {type: "text", text: "FROM", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#8fc0cf", position: [48, 112]}
+  - {type: "text", text: "JFK", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 44, letter_spacing: 1, color: "#ffffff", position: [48, 126]}
+  - {type: "text", text: "→", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 28, color: "#f6c344", position: [166, 136]}
+  - {type: "text", text: "TO", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#8fc0cf", position: [300, 112]}
+  - {type: "text", text: "LIS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 44, letter_spacing: 1, color: "#ffffff", position: [300, 126]}
+  - {type: "text", text: "FLIGHT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [420, 112]}
+  - {type: "text", text: "AV 204", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#ffffff", position: [420, 129]}
+  - {type: "text", text: "GATE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [515, 112]}
+  - {type: "text", text: "B12", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#ffffff", position: [515, 129]}
+  - {type: "text", text: "SEAT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [580, 112]}
+  - {type: "text", text: "14A", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#ffffff", position: [580, 129]}
+  - {type: "text", text: "BOARDING", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [420, 174]}
+  - {type: "text", text: "18:40", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#ffffff", position: [420, 191]}
+  - {type: "text", text: "DEPARTS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [515, 174]}
+  - {type: "text", text: "19:25", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 16, color: "#ffffff", position: [515, 191]}
+  - {type: "text", text: "CLASS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, color: "#8fc0cf", position: [580, 174]}
+  - {type: "text", text: "ECONOMY", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 11, color: "#ffffff", position: [580, 192]}
+  - {type: "line", position: [48, 216, 632, 216], thickness: 1, color: "#ffffff33"}
+  - {type: "text", text: "PASSENGER", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#8fc0cf", position: [48, 230]}
+  - {type: "text", text: "MAYA CHEN", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 15, letter_spacing: 1, color: "#ffffff", position: [48, 244]}
+  - {type: "line", position: [500, 232, 500, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [506, 232, 506, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [512, 232, 512, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [518, 232, 518, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [524, 232, 524, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [530, 232, 530, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [536, 232, 536, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [542, 232, 542, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [548, 232, 548, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [554, 232, 554, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [560, 232, 560, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [566, 232, 566, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [572, 232, 572, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [578, 232, 578, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [584, 232, 584, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [590, 232, 590, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [596, 232, 596, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [602, 232, 602, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [608, 232, 608, 274], thickness: 3, color: "#dceef5"}
+  - {type: "line", position: [614, 232, 614, 274], thickness: 2, color: "#dceef5"}
+  - {type: "line", position: [620, 232, 620, 274], thickness: 2, color: "#dceef5"}

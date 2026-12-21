@@ -1,0 +1,21 @@
+width: 640
+height: 400
+background_color: "#080b10"
+elements:
+  - {type: "rectangle", size: [600, 360], position: [20, 20], color: {gradient: "linear", from: "#141a22", to: "#262d38", angle: 45}, corner_radius: 26}
+  - {type: "circle", radius: 100, position: [410, 180], color: {gradient: "radial", from: "#c9a22744", to: "#c9a22700"}}
+  - {type: "text", text: "ORBIT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 18, letter_spacing: 4, color: "#f2d388", position: [52, 48]}
+  - {type: "text", text: "ATHLETIC CLUB", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 8, letter_spacing: 3, color: "#9aa3b2", position: [52, 74]}
+  - {type: "rectangle", size: [116, 28], position: [472, 44], color: "#f2d388", corner_radius: 14}
+  - {type: "text", text: "PLATINUM", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 9, letter_spacing: 2, color: "#171b22", position: [530, 58], anchor: "center"}
+  - {type: "rectangle", size: [54, 40], position: [52, 128], color: {gradient: "linear", from: "#e8d08a", to: "#b8913d", angle: 45}, corner_radius: 8}
+  - {type: "line", position: [64, 144, 94, 144], thickness: 2, color: "#8a6b2a"}
+  - {type: "line", position: [64, 154, 84, 154], thickness: 2, color: "#8a6b2a"}
+  - {type: "line", position: [64, 164, 76, 164], thickness: 2, color: "#8a6b2a"}
+  - {type: "line", position: [52, 202, 588, 202], thickness: 1, color: "#ffffff1f"}
+  - {type: "text", text: "ALEX MORGAN", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 24, letter_spacing: 2, color: "#ffffff", position: [52, 222]}
+  - {type: "text", text: "0428 7719 0031", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 16, letter_spacing: 3, color: "#d8dee9", position: [52, 262]}
+  - {type: "text", text: "MEMBER SINCE", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 8, letter_spacing: 2, color: "#8b94a3", position: [52, 316]}
+  - {type: "text", text: "2021", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 13, letter_spacing: 1, color: "#f5f7fa", position: [52, 330]}
+  - {type: "text", text: "VALID THRU", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 8, letter_spacing: 2, color: "#8b94a3", position: [190, 316]}
+  - {type: "text", text: "12/29", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 13, letter_spacing: 1, color: "#f5f7fa", position: [190, 330]}

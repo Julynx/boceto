@@ -1,0 +1,22 @@
+width: 480
+height: 600
+background_color: "#f3efe8"
+elements:
+  - {type: "rectangle", size: [440, 560], position: [20, 20], color: "#ffffff", corner_radius: 24, shadow: {offset: [0, 10], blur: 24, color: "#00000030"}}
+  - {type: "image", path: "../../tests/data/resources/example.webp", position: [20, 20], filters: {resize: [440, 248], rounded_corners: 22}}
+  - {type: "rectangle", size: [128, 30], position: [40, 40], color: "#ffffffee", corner_radius: 15}
+  - {type: "text", text: "NEW LISTING", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 11, letter_spacing: 1, color: "#1f4b3f", position: [104, 55], anchor: "center"}
+  - {type: "text", text: "$1,285,000", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 32, color: "#13231f", position: [48, 292]}
+  - {type: "text", text: "42 Crescent Drive, Beverly Hills", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Medium", font_size: 14, color: "#4d5b56", position: [48, 342]}
+  - {type: "line", position: [48, 372, 432, 372], thickness: 1, color: "#dfe4df"}
+  - {type: "text", text: "4", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 22, color: "#13231f", position: [48, 390]}
+  - {type: "text", text: "BEDS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 1, color: "#7b8a84", position: [48, 420]}
+  - {type: "text", text: "5", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 22, color: "#13231f", position: [184, 390]}
+  - {type: "text", text: "BATHS", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 1, color: "#7b8a84", position: [184, 420]}
+  - {type: "text", text: "3,200", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 22, color: "#13231f", position: [300, 390]}
+  - {type: "text", text: "SQ FT", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 1, color: "#7b8a84", position: [300, 420]}
+  - {type: "line", position: [156, 392, 156, 434], thickness: 1, color: "#dfe4df"}
+  - {type: "line", position: [276, 392, 276, 434], thickness: 1, color: "#dfe4df"}
+  - {type: "text", text: "Sunlit hillside home with a pool, landscaped garden and panoramic views.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 12, color: "#5c6b65", position: [48, 458], width: 384, line_spacing: 5}
+  - {type: "rectangle", size: [384, 42], position: [48, 520], color: {gradient: "linear", from: "#1d4238", to: "#2e6a57", angle: 90}, corner_radius: 12}
+  - {type: "text", text: "SCHEDULE A TOUR", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 12, letter_spacing: 2, color: "#ffffff", position: [240, 541], anchor: "center"}

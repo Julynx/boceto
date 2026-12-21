@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../../tests/data/resources/noto_sans_jp.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 420px;
+  height: 560px;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background: #f2e7d5;
+}
+
+.card { position: relative; width: 420px; height: 560px; background: #f2e7d5; overflow: hidden; text-align: center; }
+.hero { position: relative; height: 230px; overflow: hidden; background: linear-gradient(180deg, #143c32, #0a241f); }
+.sun { position: absolute; left: 168px; top: 46px; width: 84px; height: 84px; border-radius: 50%; background: #e8b34a; }
+.hill { position: absolute; border-radius: 50%; }
+.hill.left { left: -40px; top: 140px; width: 260px; height: 90px; background: #1d4a3e; }
+.hill.right { left: 190px; top: 135px; width: 280px; height: 95px; background: #25574a; }
+.brand { position: absolute; left: 0; right: 0; top: 22px; margin: 0; color: #f2e7d5; font-size: 12px; font-weight: 700; letter-spacing: 3px; }
+.tag { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; color: #d7c8a4; font-size: 8px; font-weight: 500; letter-spacing: 2px; }
+.info { position: relative; padding: 26px 60px 0; }
+h1 { margin: 0; color: #16382f; font-size: 34px; line-height: 1.1; font-weight: 900; letter-spacing: 2px; }
+.origin { margin: 8px 0 0; color: #b07a24; font-size: 15px; font-weight: 600; letter-spacing: 2px; }
+hr { width: 180px; border: 0; border-top: 1px solid #cdbfa5; margin: 18px auto 14px; }
+.notes { margin: 0 auto; max-width: 300px; color: #48564f; font-size: 13px; line-height: 1.5; }
+.pills { list-style: none; padding: 0; margin: 28px 0 0 -24px; display: flex; gap: 30px; }
+.pills li { width: 96px; height: 28px; border-radius: 14px; background: #e4d6bc; color: #405248; font-size: 9px; font-weight: 700; letter-spacing: 1px; display: grid; place-items: center; }
+footer { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: #143c32; color: #f2e7d5; font-size: 9px; font-weight: 600; letter-spacing: 2px; display: grid; place-items: center; }

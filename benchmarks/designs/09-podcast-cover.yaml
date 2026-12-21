@@ -1,0 +1,29 @@
+width: 600
+height: 600
+background_color: "#0b1220"
+elements:
+  - {type: "rectangle", size: [600, 600], position: [0, 0], color: {gradient: "linear", from: "#0b1220", to: "#16324f", angle: 45}}
+  - {type: "circle", radius: 150, position: [280, 20], outline_color: "#4dd0e133", outline_width: 2}
+  - {type: "circle", radius: 110, position: [320, 60], outline_color: "#4dd0e155", outline_width: 2}
+  - {type: "circle", radius: 70, position: [360, 100], outline_color: "#4dd0e188", outline_width: 2}
+  - {type: "circle", radius: 30, position: [400, 140], color: {gradient: "radial", from: "#7ef0ff", to: "#1b6f8a"}}
+  - {type: "text", text: "THE SIGNAL", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 15, letter_spacing: 5, color: "#7ef0ff", position: [52, 52]}
+  - {type: "rectangle", size: [104, 30], position: [52, 90], color: "#7ef0ff", corner_radius: 15}
+  - {type: "text", text: "EPISODE 42", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Bold", font_size: 10, letter_spacing: 1, color: "#0b1220", position: [104, 105], anchor: "center"}
+  - {type: "text", text: "How cities\nlearn", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Black", font_size: 56, color: "#ffffff", position: [52, 156], line_spacing: 2}
+  - {type: "text", text: "A conversation with urbanist\nDr. Lena Ortiz about the\nquiet systems that shape daily life.", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "Regular", font_size: 15, color: "#c6d4e6", position: [52, 336], line_spacing: 6}
+  - {type: "line", position: [60, 486, 60, 514], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [96, 477, 96, 523], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [132, 464, 132, 536], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [168, 481, 168, 519], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [204, 457, 204, 543], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [240, 472, 240, 528], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [276, 450, 276, 550], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [312, 467, 312, 533], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [348, 479, 348, 521], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [384, 461, 384, 539], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [420, 474, 420, 526], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [456, 454, 456, 546], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [492, 469, 492, 531], thickness: 5, color: "#7ef0ff"}
+  - {type: "line", position: [528, 483, 528, 517], thickness: 5, color: "#7ef0ff"}
+  - {type: "text", text: "NEW EPISODES EVERY TUESDAY", font_path: "../../tests/data/resources/noto_sans_jp.ttf", font_variant: "SemiBold", font_size: 9, letter_spacing: 2, color: "#8fa3bd", position: [52, 572]}
